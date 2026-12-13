@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>2.0 메인 색 3안 비교 — v1</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  :root{
+    --bg:#F4F6F5; --surface:#FFFFFF; --text:#18201D; --sub:#6B7571; --line:#E2E7E5; --danger:#E14648;
+    --b1:#FBC400; --b2:#3C8FE0; --b3:#F2564F; --b4:#9AA0A6; --b5:#2BB673;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Pretendard,system-ui,sans-serif;background:#ECEFEE;color:var(--text);padding:28px 24px 60px}
+  h1{font-size:22px;font-weight:700;margin-bottom:6px}
+  .lead{color:var(--sub);font-size:14px;line-height:1.6;margin-bottom:24px;max-width:1100px}
+  .row{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start}
+  .opt{width:360px}
+  .opt-head{margin-bottom:10px}
+  .opt-head b{font-size:18px}
+  .swatches{display:flex;gap:6px;margin:8px 0 4px}
+  .sw{flex:1;border-radius:8px;height:44px;display:flex;align-items:flex-end;padding:4px 6px;font-size:10px;font-weight:600}
+  .opt-note{font-size:12.5px;color:var(--sub);line-height:1.55;min-height:58px}
+  .phone{background:var(--bg);border-radius:28px;border:8px solid #1d1f20;overflow:hidden;min-height:760px;padding-bottom:12px;position:relative}
+  .status{height:24px;background:var(--surface)}
+  .top{background:var(--surface);padding:10px 18px 14px;display:flex;align-items:center;justify-content:space-between}
+  .top .title{font-size:19px;font-weight:700}
+  .top .ico{width:24px;height:24px;border-radius:6px;border:2px solid var(--text);opacity:.75}
+  .body{padding:14px 16px}
+  .hero{border-radius:18px;padding:16px;color:#fff;background:var(--p);margin-bottom:14px}
+  .hero .small{font-size:12px;opacity:.85}
+  .hero .round{font-size:20px;font-weight:700;margin:2px 0 10px}
+  .balls{display:flex;gap:6px;align-items:center}
+  .ball{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff;font-variant-numeric:tabular-nums}
+  .ball.sm{width:26px;height:26px;font-size:12px}
+  .hero .ball{background:#fff;color:var(--pd)}
+  .hero .plus{font-weight:700;opacity:.8}
+  .card{background:var(--surface);border-radius:16px;padding:14px;margin-bottom:12px}
+  .card h3{font-size:15px;font-weight:700;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+  .card h3 span{font-size:12px;font-weight:600;color:var(--p)}
+  .chips{display:flex;gap:6px;flex-wrap:wrap}
+  .chip{border-radius:999px;padding:6px 11px;font-size:13px;font-weight:600;background:var(--bg);color:var(--sub);border:1px solid var(--line)}
+  .chip.on{background:var(--p);color:#fff;border-color:var(--p)}
+  .chip.soft{background:var(--pl);color:var(--pd);border-color:transparent}
+  .game{display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid var(--line)}
+  .game:first-of-type{border-top:none}
+  .seq{width:18px;font-weight:700;color:var(--sub);font-size:13px}
+  .stats{display:flex;gap:5px;margin:4px 0 0 26px;flex-wrap:wrap}
+  .tag{font-size:11.5px;padding:3px 7px;border-radius:6px;background:var(--pl);color:var(--pd);font-weight:600;font-variant-numeric:tabular-nums}
+  .detail{margin:8px 0 2px 26px;background:var(--bg);border-radius:10px;padding:9px 10px;font-size:12px;line-height:1.75;color:var(--text)}
+  .detail .k{color:var(--sub);display:inline-block;width:92px}
+  .detail .pct{color:var(--pd);font-weight:700}
+  .btns{display:flex;gap:8px;margin-top:12px}
+  .btn{flex:1;border-radius:12px;padding:13px 0;text-align:center;font-weight:700;font-size:16px}
+  .btn.pri{background:var(--p);color:#fff}
+  .btn.sec{background:var(--pl);color:var(--pd)}
+  .btn.ghost{background:var(--surface);border:1px solid var(--line);color:var(--text)}
+  .accent{background:var(--acc,#FFD43B);color:#3a2f00;border-radius:8px;padding:2px 7px;font-size:11px;font-weight:700}
+  .legend{margin-top:36px;max-width:1100px;font-size:13px;color:var(--sub);line-height:1.7}
+  .legend .balls{margin:6px 0}
+</style>
+</head>
+<body>
+<h1>2.0 메인 색 3안 — 같은 부품에 입혀 비교</h1>
+<p class="lead">세 휴대폰 화면은 색만 다르고 구성은 같습니다. 화면 구성(배치)은 다음 목업에서 정하니, 여기서는 <b>색</b>만 봐 주세요.
+동행복권 사이트 메인 초록 <code>#11957D</code>을 참고했지만, 공식 앱처럼 보이지 않게 값을 그대로 쓰지 않았습니다.
+결과 카드의 "역대 1등 중 %"는 <b>예시 숫자</b>입니다.</p>
+
+<div class="row" id="row"></div>
+
+<div class="legend">
+  <b style="color:var(--text)">로또 공 색(세 안 공통, 1.2보다 조금 차분하게)</b>
+  <div class="balls">
+    <div class="ball" style="background:var(--b1)">7</div><span>1~10</span>
+    <div class="ball" style="background:var(--b2)">17</div><span>11~20</span>
+    <div class="ball" style="background:var(--b3)">27</div><span>21~30</span>
+    <div class="ball" style="background:var(--b4)">37</div><span>31~40</span>
+    <div class="ball" style="background:var(--b5)">44</div><span>41~45</span>
+  </div>
+  41~45번 공도 초록이라 메인 초록과 겹칩니다. 공은 동그라미 + 흰 숫자라 버튼 · 칩과 모양으로 구별되지만, 2안처럼 밝은 초록이면 더 비슷해 보입니다.
+</div>
+
+<script>
+const OPTS = [
+  {name:'1안 · 차분한 청록', p:'#13876F', pd:'#0D5E4E', pl:'#E4F1EE', acc:'#FFD43B',
+   note:'동행복권 사이트와 가장 가까운 계열. 진하고 차분해서 숫자가 잘 읽힙니다. 41~45번 공(밝은 초록)과는 구별됩니다.'},
+  {name:'2안 · 밝은 초록', p:'#1E9E62', pd:'#146B43', pl:'#E6F5EC', acc:'#FFD43B',
+   note:'잎사귀 같은 밝은 초록. 가볍고 산뜻하지만 41~45번 공 색과 가장 비슷합니다.'},
+  {name:'3안 · 깊은 초록 + 금색', p:'#0F6B58', pd:'#0A4A3D', pl:'#E3EEEB', acc:'#F5B800',
+   note:'가장 진한 초록에 금색을 "행운" 강조로 씁니다(역대 비율 · 배지). 고급스럽지만 화면이 조금 무거워집니다.'},
+];
+const games = [
+  {s:'A', n:[3,11,19,24,32,40], sum:129, oe:'홀3:짝3', hl:'고3:저3', ac:2, open:true},
+  {s:'B', n:[5,12,17,28,36,44], sum:142, oe:'홀2:짝4', hl:'고3:저3', ac:8},
+  {s:'C', n:[2,9,21,22,33,45], sum:132, oe:'홀4:짝2', hl:'고2:저4', ac:7},
+];
+const ballColor = n => n<=10?'var(--b1)':n<=20?'var(--b2)':n<=30?'var(--b3)':n<=40?'var(--b4)':'var(--b5)';
+const ball = (n,cls='') => `<div class="ball ${cls}" style="background:${ballColor(n)}">${n}</div>`;
+const row = document.getElementById('row');
+OPTS.forEach(o=>{
+  const el = document.createElement('div'); el.className='opt';
+  el.style.cssText = `--p:${o.p};--pd:${o.pd};--pl:${o.pl};--acc:${o.acc}`;
+  el.innerHTML = `
+  <div class="opt-head"><b>${o.name}</b>
+    <div class="swatches">
+      <div class="sw" style="background:${o.p};color:#fff">${o.p}</div>
+      <div class="sw" style="background:${o.pd};color:#fff">${o.pd}</div>
+      <div class="sw" style="background:${o.pl};color:${o.pd}">${o.pl}</div>
+      <div class="sw" style="background:${o.acc};color:#3a2f00">${o.acc}</div>
+    </div>
+    <div class="opt-note">${o.note}</div>
+  </div>
+  <div class="phone">
+    <div class="status"></div>
+    <div class="top"><div class="title">행운 로또 추첨</div><div class="ico"></div></div>
+    <div class="body">
+      <div class="hero">
+        <div class="small">2026.12.12 (토) 추첨</div>
+        <div class="round">1254회 당첨 번호</div>
+        <div class="balls">${[24,33,36,39,41,44].map(n=>`<div class="ball">${n}</div>`).join('')}<span class="plus">+</span><div class="ball">8</div></div>
+      </div>
+      <div class="card">
+        <h3>조건 설정 <span>3개 켜짐</span></h3>
+        <div class="chips">
+          <div class="chip on">홀짝 3:3</div><div class="chip on">총합 100~170</div><div class="chip on">연속 번호 없음</div>
+          <div class="chip">고저</div><div class="chip">AC값</div><div class="chip">제외 번호</div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>추첨 결과 <span class="accent">조건 맞춤</span></h3>
+        ${games.map(g=>`
+          <div class="game"><div class="seq">${g.s}</div><div class="balls">${g.n.map(n=>ball(n,'sm')).join('')}</div></div>
+          <div class="stats"><span class="tag">총합 ${g.sum}</span><span class="tag">${g.oe}</span><span class="tag">${g.hl}</span><span class="tag">AC ${g.ac}</span></div>
+          ${g.open?`<div class="detail">
+            <div><span class="k">홀짝 3:3</span>역대 1등 중 <span class="pct">33%</span></div>
+            <div><span class="k">끝수합</span>19</div>
+            <div><span class="k">연속 번호</span>0쌍</div>
+            <div><span class="k">구간 분포</span>1 · 2 · 1 · 2 · 0</div>
+            <div><span class="k">지난 회차 겹침</span>1개</div>
+          </div>`:''}
+        `).join('')}
+        <div class="btns"><div class="btn sec">저장</div><div class="btn ghost">복사</div><div class="btn ghost">공유</div></div>
+      </div>
+      <div class="btns" style="margin-top:4px"><div class="btn pri">추첨하기</div></div>
+    </div>
+  </div>`;
+  row.appendChild(el);
+});
+</script>
+</body>
+</html>

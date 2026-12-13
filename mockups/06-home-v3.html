@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>2.0 홈 — 회차 넘기기 3가지</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  :root{
+    --g:#1E9E62; --g-deep:#147A4A; --g-soft:#EAF6EF; --g-mist:#F3FAF6;
+    --ink:#171C1A; --ink2:#3E4743; --mute:#717B76; --faint:#A9B1AD; --hair:#ECEFED; --paper:#F5F7F6;
+    --mono:ui-monospace,"SF Mono",Consolas,"Roboto Mono",monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Pretendard,system-ui,sans-serif;background:#DCE0DE;color:var(--ink);padding:32px 32px 80px;-webkit-font-smoothing:antialiased;letter-spacing:-.25px}
+  h1{font-size:22px;font-weight:700;margin-bottom:6px}
+  .lead{color:var(--ink2);font-size:14px;line-height:1.75;margin-bottom:30px;max-width:1180px}
+  .grid{display:flex;flex-wrap:wrap;gap:44px 36px}
+  .ver{width:375px}
+  .vh{margin-bottom:14px;font-size:17px;font-weight:700}
+  .vh span{display:block;font-size:13.5px;color:var(--ink2);font-weight:400;margin-top:5px;line-height:1.65;min-height:66px}
+
+  .phone{width:375px;height:800px;border-radius:40px;border:9px solid #0E100F;overflow:hidden;position:relative;display:flex;flex-direction:column;background:#fff;box-shadow:0 30px 60px -30px rgba(0,0,0,.35)}
+  .sb{height:34px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:4px 26px 0;font-size:14px;font-weight:600}
+  .sb svg{height:11px}
+  .ab{height:52px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 10px 0 22px}
+  .brand{display:flex;align-items:center;gap:7px;font-size:18px;font-weight:800;letter-spacing:-.6px}
+  .ic{width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;color:var(--ink2)}
+  .ic svg{width:24px;height:24px;stroke:currentColor;stroke-width:1.75;fill:none;stroke-linecap:round;stroke-linejoin:round}
+
+  /* 로또 공 — 실제 공처럼 살짝 광택 */
+  .ball{border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;
+    font-variant-numeric:tabular-nums;letter-spacing:-.5px;text-shadow:0 1px 1px rgba(0,0,0,.14);
+    background-image:radial-gradient(circle at 33% 27%,rgba(255,255,255,.6) 0,rgba(255,255,255,.12) 26%,rgba(255,255,255,0) 44%);
+    box-shadow:inset 0 -3px 4px rgba(0,0,0,.10)}
+  .balls{display:flex;align-items:center}
+  .plus{color:var(--faint);font-weight:500;margin:0 5px}
+
+  .num{font-variant-numeric:tabular-nums}
+  .chip{display:inline-flex;align-items:center;height:26px;padding:0 9px;border-radius:7px;background:var(--g-soft);color:var(--g-deep);font-size:13.5px;font-weight:700}
+  .navc{width:32px;height:32px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:var(--ink2);background:var(--paper)}
+  .navc.off{color:#CFD5D2}
+  .navc svg{width:18px;height:18px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+
+  /* 저장 용지 */
+  .slip{background:#FDFDFB;border-radius:4px;position:relative;padding:12px 16px 10px;border:1px solid #ECECE6}
+  .slip::before{content:'';position:absolute;left:-1px;right:-1px;top:-1px;height:6px;background:radial-gradient(circle at 5px 0,var(--bgc,#fff) 3.2px,transparent 3.6px) repeat-x;background-size:10px 6px}
+  .slip .h{display:flex;justify-content:space-between;align-items:baseline;font-size:13.5px;color:var(--mute);padding-bottom:8px;border-bottom:1px dashed #DCDCD5;margin-bottom:6px}
+  .slip .h b{font-size:14.5px;color:var(--ink);font-weight:600}
+  .slip .r{display:flex;gap:12px;font-family:var(--mono);font-size:15.5px;letter-spacing:.7px;padding:2px 0;color:#2A302D}
+  .slip .r i{font-style:normal;color:#A3AAA6}
+  .slip .more{font-size:13px;color:var(--mute);padding-top:3px}
+</style>
+</head>
+<body>
+<h1>2.0 홈 — 회차 제목 + 좌우로 넘기기 3가지 (직접 밀어 보세요)</h1>
+<p class="lead">「이번 주 당첨 번호예요」를 빼고 제목을 <b>「1254회」</b> 하나로 했습니다. 세 화면 모두 번호 부분을 마우스로 잡고 옆으로 밀거나 화살표를 누르면 1252~1254회가 넘어갑니다(예시 값 3회차). 아래 흰 판(추첨 버튼 · 저장 기록)은 넘기지 않고 그대로 있습니다. 「전체 보기」는 뺐습니다. 저장 기록은 아래로 계속 이어지고, 내리면 위쪽이 줄어듭니다(줄어든 모습은 다음 목업에서).</p>
+<div class="grid" id="grid"></div>
+
+<script>
+const BC=n=>n<=10?'#F7B500':n<=20?'#4FB6E8':n<=30?'#F7615E':n<=40?'#A3A8AD':'#9ECB2E';
+const B=(n,s,f)=>`<div class="ball" style="width:${s}px;height:${s}px;font-size:${f}px;background-color:${BC(n)}">${n}</div>`;
+const W=[3,14,26,31,38,42],BON=17;
+const row=(s,f,g)=>`<div class="balls" style="gap:${g}px">${W.map(n=>B(n,s,f)).join('')}<span class="plus">+</span>${B(BON,s,f)}</div>`;
+const SB=`<div class="sb"><span class="num">9:41</span><svg viewBox="0 0 64 11"><rect x="0" y="6" width="3" height="5" rx="1" fill="#171C1A"/><rect x="5" y="4" width="3" height="7" rx="1" fill="#171C1A"/><rect x="10" y="2" width="3" height="9" rx="1" fill="#171C1A"/><rect x="15" y="0" width="3" height="11" rx="1" fill="#171C1A"/><rect x="38" y="0.5" width="22" height="10" rx="3" fill="none" stroke="#171C1A"/><rect x="40" y="2.5" width="16" height="6" rx="1.5" fill="#171C1A"/><rect x="61" y="3.5" width="2" height="4" rx="1" fill="#171C1A"/></svg></div>`;
+const MARK=`<svg width="22" height="22" viewBox="0 0 22 22"><circle cx="11" cy="11" r="10" fill="#1E9E62"/><circle cx="11" cy="11" r="5.2" fill="#fff"/><circle cx="9.3" cy="9.4" r="1.6" fill="#1E9E62" opacity=".35"/></svg>`;
+const I={
+ qr:'<svg viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16"/></svg>',
+ set:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
+ l:'<svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>',
+ r:'<svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>',
+ go:'<svg viewBox="0 0 24 24" style="width:20px;height:20px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round"><path d="M9 6l6 6-6 6"/></svg>'};
+const AB=(bg='')=>`<div class="ab" style="${bg}"><div class="brand">${MARK}행운로또</div><div><span class="ic">${I.qr}</span><span class="ic">${I.set}</span></div></div>`;
+
+/* 그림: 작은 추첨기 / 통계 */
+const drumArt=(s,line,fill,dots)=>`<svg width="${s}" height="${s}" viewBox="0 0 56 56">
+ <circle cx="28" cy="24" r="19" fill="${fill}" stroke="${line}" stroke-width="2"/>
+ <path d="M17 13a14 14 0 0 1 9-5" stroke="${line}" stroke-width="2" fill="none" stroke-linecap="round" opacity=".5"/>
+ ${dots.map(([x,y,c])=>`<circle cx="${x}" cy="${y}" r="4.6" fill="${c}"/>`).join('')}
+ <rect x="23" y="43" width="10" height="5" rx="1.5" fill="${line}"/><rect x="16" y="49" width="24" height="3.5" rx="1.75" fill="${line}"/></svg>`;
+const DOTS_W=[[20,34,'#fff'],[29,35,'rgba(255,255,255,.75)'],[37,32,'#fff'],[25,27,'rgba(255,255,255,.6)'],[33,25,'rgba(255,255,255,.85)']];
+const DOTS_C=[[20,34,'#F7B500'],[29,35,'#4FB6E8'],[37,32,'#F7615E'],[25,27,'#9ECB2E'],[33,25,'#A3A8AD']];
+const statArt=(s,line,acc)=>`<svg width="${s}" height="${s}" viewBox="0 0 56 56">
+ <path d="M8 48h40" stroke="${line}" stroke-width="2" stroke-linecap="round"/>
+ <rect x="12" y="30" width="7" height="16" rx="2" fill="${line}" opacity=".35"/><rect x="24.5" y="20" width="7" height="26" rx="2" fill="${acc}"/><rect x="37" y="26" width="7" height="20" rx="2" fill="${line}" opacity=".35"/>
+ <circle cx="28" cy="12" r="5" fill="${acc}"/></svg>`;
+
+const SAVED=`
+ <div class="slip"><div class="h"><b>행운 · 부자 되자</b><span class="num">12.14</span></div>
+  <div class="r"><i>A</i>03 11 19 24 32 40</div><div class="r"><i>B</i>05 12 17 28 36 44</div><div class="more">외 3게임</div></div>`;
+const SAVED2=`
+ <div class="slip"><div class="h"><b>통계 · 최근 1년</b><span class="num">12.10</span></div>
+  <div class="r"><i>A</i>07 13 22 29 34 41</div><div class="more">외 2게임</div></div>`;
+
+const SAVED3=`<div class="slip"><div class="h"><b>행운 · 우리 가족</b><span class="num">12.06</span></div><div class="r"><i>A</i>04 15 20 27 33 44</div><div class="r"><i>B</i>08 16 19 30 37 43</div><div class="more">외 3게임</div></div>`;
+const PIN='<svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
+const mapLink=r=>`<div style="margin-top:12px"><span style="display:inline-flex;align-items:center;gap:5px;height:34px;padding:0 12px;border-radius:17px;background:rgba(255,255,255,.75);color:var(--g-deep);font-size:14.5px;font-weight:700;box-shadow:inset 0 0 0 1px rgba(30,158,98,.18)">${PIN}1등 나온 곳 ${r.ppl}곳 지도 ›</span></div>`;
+const ROUNDS=[
+ {no:1252,date:'11월 28일 토요일',w:[1,12,20,24,36,44],b:8,pz:'25억 7,650만원',ppl:10},
+ {no:1253,date:'12월 5일 토요일',w:[5,9,18,27,33,41],b:22,pz:'18억 2,100만원',ppl:15},
+ {no:1254,date:'12월 12일 토요일',w:[3,14,26,31,38,42],b:17,pz:'21억 4,380만원',ppl:12}];
+const rowOf=(r,s,f,g)=>`<div class="balls" style="gap:${g}px">${r.w.map(n=>B(n,s,f)).join('')}<span class="plus">+</span>${B(r.b,s,f)}</div>`;
+const tray=(r,s=35,f=15)=>`<div style="background:#fff;border-radius:999px;padding:9px 10px;box-shadow:0 6px 16px -10px rgba(20,90,55,.35);display:flex;justify-content:center">${rowOf(r,s,f,4)}</div>`;
+const STAGE='background:linear-gradient(180deg,#E6F4EC 0%,#EFF8F3 100%)';
+const savedHead=(m='28px 6px 12px')=>`<div style="display:flex;justify-content:space-between;align-items:baseline;margin:${m}"><b style="font-size:18px;letter-spacing:-.4px">저장한 번호</b></div>`;
+const btnG=`<div style="background:var(--g);color:#fff;border-radius:18px;height:72px;display:flex;align-items:center;gap:10px;padding:0 14px">${drumArt(40,'rgba(255,255,255,.95)','rgba(255,255,255,.12)',DOTS_W)}<b style="font-size:18px;letter-spacing:-.5px">행운 추첨</b></div>`;
+const btnW=`<div style="background:var(--paper);border-radius:18px;height:72px;display:flex;align-items:center;gap:10px;padding:0 14px">${statArt(40,'#7D8782','#1E9E62')}<b style="font-size:18px;letter-spacing:-.5px">통계 추첨</b></div>`;
+const sheet=`<div style="flex:1;background:#fff;border-radius:28px 28px 0 0;margin-top:-28px;position:relative;padding:22px 16px 0;--bgc:#fff;z-index:2">
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">${btnG}${btnW}</div>
+  ${savedHead()}<div style="display:grid;gap:10px">${SAVED}${SAVED2}${SAVED3}</div></div>`;
+const arrowBtn=(dir,extra='')=>`<span class="navc pg-${dir}" style="background:#fff;cursor:pointer;${extra}">${dir==='prev'?I.l:I.r}</span>`;
+
+const V=[];
+/* P1 */
+V.push({t:'P1 · 회차 양옆 화살표',d:'제목은 「1254회」 하나만 크게, 날짜는 그 아래 작게. 양옆 화살표를 누르거나 번호 부분을 옆으로 밀면 회차가 바뀝니다. 최신 회차에서는 오른쪽 화살표가 흐려집니다.',
+ kind:'p1',
+ slide:r=>`<div style="text-align:center"><div class="num" style="font-size:32px;font-weight:800;letter-spacing:-1.2px">${r.no}회</div>
+   <div style="font-size:14.5px;color:#5E7A6B;margin:2px 0 20px">${r.date}</div>${tray(r)}
+   <div style="font-size:15.5px;color:#4E6A5B;margin-top:16px">1등 <b class="num" style="color:var(--ink);font-size:17px">${r.pz}</b> · ${r.ppl}명</div>${mapLink(r)}</div>`,
+ html:`<div style="${STAGE};position:relative">${SB}${AB()}
+  <div style="position:relative;padding:4px 0 46px">
+   <div class="pg-view" style="overflow:hidden;padding:0 22px"><div class="pg-track"></div></div>
+   ${arrowBtn('prev','position:absolute;left:14px;top:12px')}${arrowBtn('next','position:absolute;right:14px;top:12px')}
+  </div></div>${sheet}`});
+
+/* P2 */
+V.push({t:'P2 · 옆 회차 카드가 살짝 보이게',d:'회차마다 흰 카드 한 장. 양옆에 이전 · 다음 회차 카드의 가장자리가 보여서, 화살표 없이도 밀어서 넘기는 줄 압니다. 카드를 옆으로 밀어 보세요.',
+ kind:'p2',
+ slide:r=>`<div style="background:#fff;border-radius:22px;padding:18px 12px 18px;text-align:center;box-shadow:0 8px 20px -14px rgba(20,90,55,.45)">
+   <div class="num" style="font-size:26px;font-weight:800;letter-spacing:-1px">${r.no}회</div>
+   <div style="font-size:14px;color:var(--mute);margin:2px 0 16px">${r.date}</div>
+   <div style="display:flex;justify-content:center">${rowOf(r,32,13.5,4)}</div>
+   <div style="height:1px;background:var(--hair);margin:16px 6px 12px"></div>
+   <div style="font-size:15px;color:var(--mute)">1등 <b class="num" style="color:var(--ink);font-size:16.5px">${r.pz}</b> · ${r.ppl}명</div>${mapLink(r)}</div>`,
+ html:`<div style="${STAGE};position:relative">${SB}${AB()}
+  <div style="padding:6px 0 44px"><div class="pg-view" style="overflow:hidden"><div class="pg-track"></div></div></div></div>${sheet}`});
+
+/* P3 */
+V.push({t:'P3 · 받침대 양끝 화살표',d:'회차 · 날짜는 왼쪽 위에 작게 정리하고, 화살표는 공 받침대 양끝에 붙였습니다. 눈과 손이 번호 줄 하나에 모입니다.',
+ kind:'p3',
+ slide:r=>`<div><div style="display:flex;align-items:baseline;gap:8px"><span class="num" style="font-size:30px;font-weight:800;letter-spacing:-1.1px">${r.no}회</span><span style="font-size:14.5px;color:#5E7A6B">${r.date}</span></div>
+   <div style="margin:18px 31px 0">${tray(r,27,11.5)}</div>
+   <div style="font-size:15.5px;color:#4E6A5B;margin-top:16px">1등 <b class="num" style="color:var(--ink);font-size:17px">${r.pz}</b> · ${r.ppl}명</div>${mapLink(r)}</div>`,
+ html:`<div style="${STAGE};position:relative">${SB}${AB()}
+  <div style="position:relative;padding:6px 0 46px">
+   <div class="pg-view" style="overflow:hidden;padding:0 22px"><div class="pg-track"></div></div>
+   ${arrowBtn('prev','position:absolute;left:14px;top:70px;width:34px;height:34px')}${arrowBtn('next','position:absolute;right:14px;top:70px;width:34px;height:34px')}
+  </div></div>${sheet}`});
+
+const grid=document.getElementById('grid');
+V.forEach(v=>{const d=document.createElement('div');d.className='ver';
+ d.innerHTML=`<div class="vh">${v.t}<span>${v.d}</span></div><div class="phone">${v.html}</div>`;grid.appendChild(d);
+ const view=d.querySelector('.pg-view'),track=d.querySelector('.pg-track');
+ const peek=v.kind==='p2';const vw=375-18; // phone inner width
+ const slideW=peek?vw-64:vw-44, gap=peek?10:44;
+ track.style.cssText=`display:flex;gap:${gap}px;transition:transform .35s cubic-bezier(.2,.8,.2,1);will-change:transform;${peek?'padding:0 32px':''}`;
+ track.innerHTML=ROUNDS.map(r=>`<div style="flex:none;width:${slideW}px">${v.slide(r)}</div>`).join('');
+ let idx=ROUNDS.length-1;
+ const prev=d.querySelector('.pg-prev'),next=d.querySelector('.pg-next');
+ const go=(i,anim=true)=>{idx=Math.max(0,Math.min(ROUNDS.length-1,i));track.style.transition=anim?'transform .35s cubic-bezier(.2,.8,.2,1)':'none';track.style.transform=`translateX(${-idx*(slideW+gap)}px)`;
+   if(prev)prev.classList.toggle('off',idx===0);if(next)next.classList.toggle('off',idx===ROUNDS.length-1);};
+ go(idx,false);
+ if(prev)prev.onclick=()=>go(idx-1);if(next)next.onclick=()=>go(idx+1);
+ let sx=null,base=0;const z=()=>d.querySelector('.phone').getBoundingClientRect().width/375;
+ view.addEventListener('pointerdown',e=>{sx=e.clientX;base=-idx*(slideW+gap);track.style.transition='none';view.setPointerCapture(e.pointerId)});
+ view.addEventListener('pointermove',e=>{if(sx===null)return;let dx=(e.clientX-sx)/z();if((idx===0&&dx>0)||(idx===ROUNDS.length-1&&dx<0))dx*=.3;track.style.transform=`translateX(${base+dx}px)`});
+ const end=e=>{if(sx===null)return;const dx=(e.clientX-sx)/z();sx=null;if(dx<-50)go(idx+1);else if(dx>50)go(idx-1);else go(idx)};
+ view.addEventListener('pointerup',end);view.addEventListener('pointercancel',end);
+ view.style.cursor='grab';view.style.touchAction='pan-y';view.style.userSelect='none';
+});
+</script>
+</body>
+</html>

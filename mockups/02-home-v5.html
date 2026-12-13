@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>2.0 홈 — v5 (AI 느낌 빼기)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  :root{
+    --p:#1E9E62; --p-d:#17804F;
+    --text:#191F28; --t2:#4E5968; --sub:#8B95A1; --weak:#C1C7CD; --line:#EEF0F2; --grey:#F4F5F7;
+    --b1:#FBC400; --b2:#69C8F2; --b3:#FF7272; --b4:#AAAAAA; --b5:#B0D840;
+    --mono:ui-monospace,"SF Mono",Consolas,"Roboto Mono",monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Pretendard,system-ui,sans-serif;background:#E3E5E8;color:var(--text);padding:28px 28px 70px;-webkit-font-smoothing:antialiased;letter-spacing:-.2px}
+  h1{font-size:22px;font-weight:700;margin-bottom:6px}
+  .lead{color:var(--t2);font-size:14px;line-height:1.65;margin-bottom:28px;max-width:1100px}
+  .grid{display:flex;flex-wrap:wrap;gap:36px 30px}
+  .ver{width:360px}
+  .vh{margin-bottom:12px;font-size:17px;font-weight:700}
+  .vh span{display:block;font-size:13.5px;color:var(--t2);font-weight:400;margin-top:4px;line-height:1.6;min-height:44px}
+
+  .phone{width:360px;height:760px;background:#fff;border-radius:34px;border:8px solid #101213;overflow:hidden;position:relative;display:flex;flex-direction:column}
+  .status{height:30px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:0 24px;font-size:13px;font-weight:600}
+  .bar{height:48px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 10px 0 20px}
+  .logo{font-size:18px;font-weight:800;letter-spacing:-.6px}
+  .ib{width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center}
+  svg.i{width:24px;height:24px;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .body{flex:1;overflow:hidden;position:relative}
+
+  .ball{width:38px;height:38px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;color:#fff;font-variant-numeric:tabular-nums}
+  .ball.m{width:34px;height:34px;font-size:14px}
+  .balls{display:flex;align-items:center;justify-content:center;gap:6px}
+  .plus{color:var(--weak);font-size:15px}
+  .date{font-size:13.5px;color:var(--sub)}
+  .rno{font-size:28px;font-weight:800;letter-spacing:-1px;font-variant-numeric:tabular-nums;display:inline-flex;align-items:center;gap:2px}
+  .rno svg{width:18px;height:18px;stroke:var(--weak);stroke-width:2;fill:none}
+  .nav{width:36px;height:36px;display:flex;align-items:center;justify-content:center;color:var(--t2)}
+  .nav.off{color:#DADDE1}
+  .prize{font-size:15px;color:var(--t2);text-align:center}
+  .prize b{color:var(--text);font-weight:700}
+  .hr{height:1px;background:var(--line);margin:0 20px}
+  .thick{height:10px;background:var(--grey)}
+
+  /* 선 아이콘 바로가기 — 바탕 칸 없음 */
+  .sc{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;padding:22px 8px}
+  .sc div{display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--text);font-size:13.5px;font-weight:600}
+  .sc svg.i{width:28px;height:28px}
+  .sc .on{color:var(--p)}
+
+  /* 로또 영수증 */
+  .shead{display:flex;justify-content:space-between;align-items:baseline;padding:20px 20px 12px}
+  .shead b{font-size:16px}
+  .shead span{font-size:13.5px;color:var(--sub)}
+  .ticket{margin:0 20px;background:#FCFCFA;border:1px solid #ECECE6;border-radius:4px;padding:14px 16px 12px;font-family:var(--mono);font-size:14px;color:#2B2F33;position:relative}
+  .ticket::before,.ticket::after{content:'';position:absolute;left:-1px;right:-1px;height:6px;
+    background:radial-gradient(circle at 5px 0,#fff 3.2px,transparent 3.6px) repeat-x;background-size:10px 6px}
+  .ticket::before{top:-1px}
+  .ticket::after{bottom:-1px;transform:rotate(180deg)}
+  .ticket .top{display:flex;justify-content:space-between;font-family:Pretendard;font-size:12.5px;color:var(--sub);border-bottom:1px dashed #D9D9D2;padding-bottom:8px;margin-bottom:6px}
+  .ticket .row{display:flex;gap:14px;padding:3px 0;letter-spacing:.5px}
+  .ticket .row i{font-style:normal;color:#8A8F94;width:12px}
+  .ticket .row em{font-style:normal;color:#8A8F94;font-family:Pretendard;font-size:12.5px;letter-spacing:0;width:28px}
+
+  .btn{display:flex;align-items:center;justify-content:center;gap:8px;border-radius:10px;font-size:16px;font-weight:700;height:54px}
+  .btn.pri{background:var(--p);color:#fff}
+  .btn.sec{background:var(--grey);color:var(--text)}
+  .txtlinks{display:flex;justify-content:center;gap:0;font-size:14.5px;color:var(--t2);font-weight:600}
+  .txtlinks span{display:flex;align-items:center;gap:6px;padding:0 16px}
+  .txtlinks span + span{border-left:1px solid var(--line)}
+  .txtlinks svg.i{width:19px;height:19px;color:var(--sub)}
+
+  .notes{margin-top:12px;font-size:13px;line-height:1.65;color:var(--t2)}
+  .rule{max-width:1100px;margin-bottom:28px;background:#fff;border-radius:10px;padding:14px 18px;font-size:13.5px;line-height:1.75;color:var(--t2)}
+  .rule b{color:var(--text)}
+</style>
+</head>
+<body>
+<h1>2.0 홈 — v5 (A~E 를 새 기준으로 다시)</h1>
+<p class="lead">지난 A~E 와 같은 다섯 구성을 아래 기준으로 다시 그렸습니다. 회차 · 금액 · 저장 번호는 예시 값입니다.</p>
+<div class="rule">
+<b>바꾼 기준</b><br>
+1. 이모지를 모두 뺐습니다. 아이콘은 선 굵기가 같은 한 벌만 씁니다.<br>
+2. 버튼 아래 설명 문구를 뺐습니다. 이름만 둡니다.<br>
+3. 둥근 모서리를 10px 이하로 줄였고, 연한 색 칸을 없앴습니다. 구분은 여백 · 선 · 글자 크기로 합니다.<br>
+4. 로또 앱만의 요소로, 저장한 번호를 <b>실제 로또 영수증</b>처럼 보여 줍니다(톱니 모양 가장자리, 고정폭 숫자, 「A 자동 03 11 19 …」 줄).
+</div>
+<div class="grid" id="grid"></div>
+
+<script>
+const bc=n=>n<=10?'var(--b1)':n<=20?'var(--b2)':n<=30?'var(--b3)':n<=40?'var(--b4)':'var(--b5)';
+const B=(n,c='')=>`<div class="ball ${c}" style="background:${bc(n)}">${n}</div>`;
+const balls=(c='')=>`<div class="balls">${[3,14,26,31,38,42].map(n=>B(n,c)).join('')}<span class="plus">+</span>${B(17,c)}</div>`;
+const I={
+ set:'<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
+ luck:'<svg class="i" viewBox="0 0 24 24"><path d="M12 3l2.2 5.6L20 9.3l-4.4 3.9 1.3 5.8L12 16l-4.9 3 1.3-5.8L4 9.3l5.8-.7z"/></svg>',
+ stat:'<svg class="i" viewBox="0 0 24 24"><path d="M4 20h16M7 16v-5M12 16V6M17 16v-8"/></svg>',
+ qr:'<svg class="i" viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16"/></svg>',
+ save:'<svg class="i" viewBox="0 0 24 24"><path d="M6 4h12v16l-6-4-6 4z"/></svg>',
+ l:'<svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',
+ r:'<svg class="i" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>',
+ dn:'<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>'};
+const head=(st='')=>`<div class="status" style="${st}"><span>9:41</span><span>▮▮ ▮</span></div><div class="bar" style="${st}"><div class="logo">행운로또</div><span class="ib">${I.set}</span></div>`;
+const roundRow=(st='')=>`<div style="display:flex;align-items:center;justify-content:space-between;${st}"><span class="nav">${I.l}</span><div><div class="rno">1254회${I.dn}</div></div><span class="nav off">${I.r}</span></div>`;
+const sc=(on=true)=>`<div class="sc"><div class="${on?'on':''}">${I.luck}행운 추첨</div><div class="${on?'on':''}">${I.stat}통계 추첨</div><div>${I.qr}QR 확인</div><div>${I.save}저장 번호</div></div>`;
+const ticket=(two=false)=>`<div class="shead"><b>최근 저장한 번호</b><span>전체 보기</span></div>
+ <div class="ticket"><div class="top"><span>행운 추첨 · 부자 되자</span><span>12.14 21:05</span></div>
+ ${[['A','03 11 19 24 32 40'],['B','05 12 17 28 36 44'],['C','02 09 21 22 33 45']].slice(0,two?2:3).map(([s,n])=>`<div class="row"><i>${s}</i><em>자동</em><span>${n}</span></div>`).join('')}
+ </div>`;
+
+const V=[];
+V.push({t:'A · 기본',d:'회차 양옆 화살표, 선 아이콘 바로가기 4개, 영수증 모양 저장 번호.',
+html:`${head()}<div class="body">
+ <div style="padding:8px 12px 0;text-align:center">${roundRow()}<div class="date" style="margin:2px 0 20px">12월 12일 토요일 추첨</div>${balls()}
+ <div class="prize" style="margin:18px 0 20px">1등 <b>21억 4,380만원</b> · 12명</div></div>
+ <div class="hr"></div>${sc()}<div class="thick"></div>${ticket()}</div>`});
+
+V.push({t:'B · 추첨 강조',d:'행운 추첨은 초록 버튼, 통계 추첨은 회색 버튼. QR · 저장은 글자 링크로 내렸습니다.',
+html:`${head()}<div class="body">
+ <div style="padding:8px 12px 0;text-align:center">${roundRow()}<div class="date" style="margin:2px 0 20px">12월 12일 토요일 추첨</div>${balls()}
+ <div class="prize" style="margin:18px 0 24px">1등 <b>21억 4,380만원</b> · 12명</div></div>
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 20px"><div class="btn pri">${I.luck}행운 추첨</div><div class="btn sec">${I.stat}통계 추첨</div></div>
+ <div class="txtlinks" style="margin:18px 0 22px"><span>${I.qr}QR 확인</span><span>${I.save}저장 번호</span></div>
+ <div class="thick"></div>${ticket(true)}</div>`});
+
+V.push({t:'C · 카드 넘김',d:'당첨 번호 영역을 옆으로 밀어 넘깁니다. 아래 「1254 / 1254」로 지금 위치를 알려 줍니다.',
+html:`${head()}<div class="body">
+ <div style="position:relative;height:236px;margin-top:6px">
+  <div style="position:absolute;left:-300px;top:10px;width:310px;height:216px;border:1px solid var(--line);border-radius:10px"></div>
+  <div style="position:absolute;left:28px;right:28px;top:0;height:236px;border:1px solid #E3E6E9;border-radius:10px;padding:20px 12px;text-align:center">
+   <div class="rno" style="font-size:24px">1254회${I.dn}</div><div class="date" style="margin:2px 0 18px">12월 12일 토요일</div>
+   <div style="transform:scale(.88);margin:0 -20px">${balls()}</div>
+   <div class="prize" style="margin-top:16px">1등 <b>21억 4,380만원</b> · 12명</div>
+  </div></div>
+ <div style="text-align:center;font-size:12.5px;color:var(--sub);margin-top:10px;font-variant-numeric:tabular-nums">1254 / 1254</div>
+ ${sc()}<div class="thick"></div>${ticket(true)}</div>`});
+
+V.push({t:'D · 초록 머리',d:'위쪽 당첨 번호 영역을 메인 초록으로 칠했습니다. 공은 흰 테두리로 띄웁니다.',
+html:`<div style="background:var(--p);color:#fff">${head('color:#fff')}
+ <div style="padding:4px 12px 22px;text-align:center">
+  <div style="display:flex;align-items:center;justify-content:space-between"><span class="nav" style="color:#fff">${I.l}</span><div class="rno" style="color:#fff">1254회<svg viewBox="0 0 24 24" style="stroke:rgba(255,255,255,.6)"><path d="M6 9l6 6 6-6"/></svg></div><span class="nav" style="color:rgba(255,255,255,.35)">${I.r}</span></div>
+  <div style="font-size:13.5px;color:rgba(255,255,255,.75);margin:2px 0 20px">12월 12일 토요일 추첨</div>
+  ${balls().replace(/class="ball "/g,'class="ball " ').replace(/style="background:/g,'style="box-shadow:0 0 0 2px #fff;background:').replace('class="plus"','class="plus" style="color:rgba(255,255,255,.7)"')}
+  <div style="margin-top:18px;font-size:15px;color:rgba(255,255,255,.85)">1등 <b style="color:#fff">21억 4,380만원</b> · 12명</div>
+ </div></div>
+ <div class="body">${sc(false)}<div class="thick"></div>${ticket(true)}</div>`});
+
+V.push({t:'E · 목록형',d:'바로가기를 아이콘 줄 대신 목록 4줄로. 당첨 번호는 왼쪽 정렬.',
+html:`${head()}<div class="body">
+ <div style="padding:8px 20px 22px">
+  <div style="display:flex;justify-content:space-between;align-items:center"><div class="rno" style="font-size:26px">1254회${I.dn}</div><div style="display:flex;color:var(--t2)"><span class="nav">${I.l}</span><span class="nav off">${I.r}</span></div></div>
+  <div class="date" style="margin:0 0 18px">12월 12일 토요일 추첨</div>
+  <div style="display:flex">${balls().replace('justify-content:center','')}</div>
+  <div style="margin-top:16px;font-size:15px;color:var(--t2)">1등 <b style="color:var(--text)">21억 4,380만원</b> · 12명</div>
+ </div>
+ <div class="thick"></div>
+ ${[[I.luck,'행운 추첨',1],[I.stat,'통계 추첨',1],[I.qr,'QR로 당첨 확인'],[I.save,'저장한 번호','8']].map(([ic,t,x])=>`<div style="display:flex;align-items:center;gap:14px;padding:15px 20px;border-bottom:1px solid var(--line)"><span style="color:${x===1?'var(--p)':'var(--t2)'};display:flex">${ic}</span><span style="flex:1;font-size:16px;font-weight:600">${t}</span><span style="color:var(--sub);font-size:14.5px;display:flex;align-items:center">${x&&x!==1?x:''}<svg class="i" viewBox="0 0 24 24" style="width:18px;height:18px;color:var(--weak)"><path d="M9 5l7 7-7 7"/></svg></span></div>`).join('')}
+ </div>`});
+
+const grid=document.getElementById('grid');
+V.forEach(v=>{const d=document.createElement('div');d.className='ver';
+ d.innerHTML=`<div class="vh">${v.t}<span>${v.d}</span></div><div class="phone">${v.html}</div>`;grid.appendChild(d)});
+</script>
+</body>
+</html>

@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>2.0 홈 — v8 (틀에서 벗어난 10가지)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  :root{
+    --p:#1E9E62; --p-d:#17804F; --p-soft:#EAF6EF;
+    --text:#191F28; --t2:#4E5968; --sub:#6B7684; --weak:#B8BFC6; --line:#EEF0F2; --grey:#F4F5F7;
+    --b1:#FBC400; --b2:#69C8F2; --b3:#FF7272; --b4:#AAAAAA; --b5:#B0D840;
+    --mono:ui-monospace,"SF Mono",Consolas,"Roboto Mono",monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Pretendard,system-ui,sans-serif;background:#E3E5E8;color:var(--text);padding:28px 28px 70px;-webkit-font-smoothing:antialiased;letter-spacing:-.2px}
+  h1{font-size:22px;font-weight:700;margin-bottom:6px}
+  .lead{color:var(--t2);font-size:14px;line-height:1.7;margin-bottom:28px;max-width:1180px}
+  .grid{display:flex;flex-wrap:wrap;gap:40px 30px}
+  .ver{width:360px}
+  .vh{margin-bottom:12px;font-size:17px;font-weight:700}
+  .vh span{display:block;font-size:13.5px;color:var(--t2);font-weight:400;margin-top:4px;line-height:1.6;min-height:66px}
+  .phone{width:360px;height:740px;background:#fff;border-radius:34px;border:8px solid #101213;overflow:hidden;position:relative;display:flex;flex-direction:column}
+  .status{height:30px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:0 24px;font-size:13px;font-weight:600}
+  .bar{height:48px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 8px 0 20px}
+  .logo{font-size:18px;font-weight:800;letter-spacing:-.6px}
+  .ib{width:42px;height:42px;display:inline-flex;align-items:center;justify-content:center}
+  svg.i{width:24px;height:24px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .ball{border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;font-variant-numeric:tabular-nums}
+  .balls{display:flex;align-items:center;gap:6px}
+  .btn{display:flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;font-size:18px;font-weight:700;height:60px}
+  .pri{background:var(--p);color:#fff}
+  .sec{background:var(--grey);color:var(--text)}
+  .link{font-size:15px;color:var(--sub);font-weight:500}
+  .mono{font-family:var(--mono)}
+</style>
+</head>
+<body>
+<h1>2.0 홈 — v8 (틀에서 벗어난 10가지)</h1>
+<p class="lead">지금까지의 「초록 머리 + 공 한 줄 + 버튼 두 개」 틀을 버리고, 화면의 주인공을 버전마다 다르게 잡았습니다. 공통 조건만 지켰습니다: 밝은 바탕, 이모지 없음, 할 일은 추첨 두 가지, 버튼은 높이 56px 이상 · 글자 16px 이상, 1.2 기능만. 회차 · 금액 · 저장 번호는 예시 값입니다.</p>
+<div class="grid" id="grid"></div>
+
+<script>
+const bc=n=>n<=10?'#FBC400':n<=20?'#69C8F2':n<=30?'#FF7272':n<=40?'#AAAAAA':'#B0D840';
+const B=(n,s=36,f=15,ex='')=>`<div class="ball" style="width:${s}px;height:${s}px;font-size:${f}px;background:${bc(n)};${ex}">${n}</div>`;
+const W=[3,14,26,31,38,42], BON=17;
+const row=(s=36,f=15,gap=6,ex='',plus='#B8BFC6')=>`<div class="balls" style="gap:${gap}px">${W.map(n=>B(n,s,f,ex)).join('')}<span style="color:${plus};font-size:15px">+</span>${B(BON,s,f,ex)}</div>`;
+const I={
+ set:'<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
+ luck:'<svg class="i" viewBox="0 0 24 24"><path d="M12 3l2.2 5.6L20 9.3l-4.4 3.9 1.3 5.8L12 16l-4.9 3 1.3-5.8L4 9.3l5.8-.7z"/></svg>',
+ stat:'<svg class="i" viewBox="0 0 24 24"><path d="M4 20h16M7 16v-5M12 16V6M17 16v-8"/></svg>',
+ qr:'<svg class="i" viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16"/></svg>',
+ l:'<svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',
+ r:'<svg class="i" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>',
+ arr:'<svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'};
+const topBar=(c='')=>`<div class="status" style="${c}"><span>9:41</span><span>▮▮ ▮</span></div><div class="bar" style="${c}"><div class="logo">행운로또</div><div><span class="ib">${I.qr}</span><span class="ib">${I.set}</span></div></div>`;
+const two=(pad='0 20px')=>`<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:${pad}"><div class="btn pri">${I.luck}행운 추첨</div><div class="btn sec">${I.stat}통계 추첨</div></div>`;
+const savedLink=(m='18px 0 0')=>`<div style="text-align:center;margin:${m}" class="link">저장한 번호 8건 보기 ›</div>`;
+const slipLine=(a)=>`<div style="display:flex;gap:12px;font-family:var(--mono);font-size:15px;letter-spacing:.6px;padding:2px 0"><span style="color:#9AA0A6">${a[0]}</span><span>${a[1]}</span></div>`;
+
+const V=[];
+
+/* 1 추첨기 */
+const drumBalls=[[60,40,7],[110,30,22],[150,58,35],[88,78,13],[40,92,41],[130,100,28],[175,92,5],[70,128,33],[115,140,19],[160,135,44],[35,140,9],[95,170,24],[145,172,39],[60,175,16],[185,160,2]];
+V.push({t:'1 · 추첨기',d:'화면 위쪽을 실제 추첨기처럼 그렸습니다. 투명한 통 안에 공이 들어 있고, 아래로 나온 공이 이번 회차 당첨 번호입니다. 추첨 버튼을 누르면 통이 돌아갑니다.',
+html:`${topBar()}<div style="flex:1;display:flex;flex-direction:column;align-items:center">
+ <div style="position:relative;width:236px;height:236px;border-radius:50%;background:radial-gradient(circle at 40% 30%,#FFFFFF,#EEF3F0 70%);border:2px solid #E1E8E4;margin-top:6px">
+  ${drumBalls.map(([x,y,n])=>`<div style="position:absolute;left:${x}px;top:${y}px">${B(n,30,12)}</div>`).join('')}
+ </div>
+ <div style="width:34px;height:22px;background:#E1E8E4;border-radius:0 0 6px 6px"></div>
+ <div style="margin-top:18px;font-size:15px;color:var(--sub)">1254회 · 12월 12일</div>
+ <div style="margin:10px 0 8px">${row(36,15,6)}</div>
+ <div style="font-size:16px;color:var(--t2)">1등 <b style="color:var(--text)">21억 4,380만원</b></div>
+ <div style="flex:1"></div>
+ <div style="width:100%">${two()}${savedLink('16px 0 20px')}</div>
+</div>`});
+
+/* 2 큰 숫자 */
+V.push({t:'2 · 큰 숫자',d:'공 대신 숫자 자체를 아주 크게 씁니다. 숫자 아래 짧은 색 막대로 번호대 색만 남겼습니다. 눈이 어두운 분도 멀리서 읽을 수 있습니다.',
+html:`${topBar()}<div style="padding:10px 24px 0;flex:1;display:flex;flex-direction:column">
+ <div style="display:flex;justify-content:space-between;align-items:center"><div style="font-size:16px;color:var(--sub)">1254회 · 12월 12일 토요일</div><div style="display:flex;color:var(--t2)">${I.l}<span style="width:10px"></span><span style="color:#DADDE1">${I.r}</span></div></div>
+ <div style="display:grid;grid-template-columns:repeat(3,1fr);row-gap:18px;margin:26px 0 18px">
+  ${W.map(n=>`<div><div style="font-size:52px;font-weight:800;letter-spacing:-2px;line-height:1;font-variant-numeric:tabular-nums">${String(n).padStart(2,'0')}</div><div style="width:28px;height:5px;border-radius:3px;background:${bc(n)};margin-top:8px"></div></div>`).join('')}
+ </div>
+ <div style="font-size:17px;color:var(--t2)">보너스 <b style="color:var(--text);font-size:22px">17</b></div>
+ <div style="height:1px;background:var(--line);margin:20px 0 14px"></div>
+ <div style="font-size:16px;color:var(--t2)">1등 <b style="color:var(--text)">21억 4,380만원</b> · 12명</div>
+ <div style="flex:1"></div>
+</div>${two()}${savedLink('16px 0 20px')}`});
+
+/* 3 OMR 용지 */
+const omr=Array.from({length:45},(_,i)=>i+1);
+V.push({t:'3 · 로또 용지',d:'홈 전체를 실제 로또 용지(번호 칸 1~45)처럼 만들었습니다. 당첨 번호 칸이 펜으로 칠한 것처럼 까맣게 표시됩니다. 로또를 사 본 분이면 바로 알아봅니다.',
+html:`<div style="background:#FFF8F5;flex:1;display:flex;flex-direction:column">${topBar()}
+ <div style="padding:4px 20px 0">
+  <div style="display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid #E8837D;padding-bottom:8px"><b style="font-size:22px;color:#C8504A">1254회 당첨 번호</b><span style="font-size:14px;color:#C8504A">12.12 토</span></div>
+  <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:7px 6px;margin-top:14px">
+   ${omr.map(n=>{const on=W.includes(n),bo=n===BON;return `<div style="height:34px;border:1.5px solid ${on?'#191F28':bo?'#191F28':'#F0A8A4'};border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:${on||bo?800:500};font-family:var(--mono);background:${on?'#191F28':bo?'#fff':'transparent'};color:${on?'#fff':bo?'#191F28':'#E0827C'}">${bo?'+'+n:n}</div>`}).join('')}
+  </div>
+  <div style="display:flex;justify-content:space-between;margin-top:16px;font-size:15.5px;color:#8A5A57">1등 당첨금<b style="color:var(--text)">21억 4,380만원 · 12명</b></div>
+ </div>
+ <div style="flex:1"></div>${two('0 20px')}${savedLink('14px 0 18px')}</div>`});
+
+/* 4 영수증 */
+V.push({t:'4 · 출력되는 영수증',d:'이번 회차 결과가 기계에서 막 출력된 영수증처럼 위에서 내려옵니다. 판매점에서 받는 로또 영수증과 같은 글꼴 · 배치입니다.',
+html:`<div style="background:var(--grey);flex:1;display:flex;flex-direction:column">${topBar()}
+ <div style="margin:4px 22px 0;height:12px;background:#2B2F33;border-radius:6px"></div>
+ <div style="margin:-6px 34px 0;background:#fff;padding:22px 18px 18px;font-family:var(--mono);font-size:14px;color:#2B2F33;position:relative;box-shadow:0 2px 0 rgba(0,0,0,.03)">
+  <div style="text-align:center;font-weight:700;font-size:17px;letter-spacing:2px">LOTTO 6/45</div>
+  <div style="text-align:center;font-size:13px;color:#6B7684;margin:4px 0 12px">제 1254 회 · 2026/12/12 (토)</div>
+  <div style="border-top:1px dashed #CDD1D5;padding-top:12px;font-size:12.5px;color:#6B7684;font-family:Pretendard">당첨 번호</div>
+  <div style="font-size:22px;font-weight:700;letter-spacing:1px;margin:6px 0 2px">03 14 26 31 38 42</div>
+  <div style="font-size:15px;color:#4E5968">보너스 17</div>
+  <div style="border-top:1px dashed #CDD1D5;margin-top:12px;padding-top:10px;display:flex;justify-content:space-between;font-size:13.5px"><span>1등</span><span>21억 4,380만원</span></div>
+  <div style="display:flex;justify-content:space-between;font-size:13.5px"><span>당첨자</span><span>12명</span></div>
+  <div style="position:absolute;left:0;right:0;bottom:-6px;height:6px;background:radial-gradient(circle at 5px 6px,var(--grey) 3.2px,#fff 3.6px) repeat-x;background-size:10px 6px"></div>
+ </div>
+ <div style="display:flex;justify-content:center;gap:28px;margin-top:18px;font-size:15px;color:var(--t2)"><span>‹ 1253회</span><span style="color:#C9CED3">1255회 ›</span></div>
+ <div style="flex:1"></div>
+ <div style="background:#fff;padding:16px 0 18px;border-radius:20px 20px 0 0">${two()}${savedLink('14px 0 0')}</div></div>`});
+
+/* 5 반반 */
+V.push({t:'5 · 화면 반반',d:'아래쪽 절반을 「행운 추첨」 「통계 추첨」 두 개의 큰 면으로 나눴습니다. 버튼이 아니라 면 전체가 눌립니다. 어디를 눌러도 잘못 누를 일이 없습니다.',
+html:`${topBar()}<div style="padding:6px 20px 22px">
+ <div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:22px">1254회</b><span class="link">12월 12일 ›</span></div>
+ <div style="margin:14px 0 12px">${row(38,15,6)}</div>
+ <div style="font-size:16px;color:var(--t2)">1등 <b style="color:var(--text)">21억 4,380만원</b> · 12명</div></div>
+ <div style="flex:1;display:flex;flex-direction:column">
+  <div style="flex:1;background:var(--p);color:#fff;padding:24px;display:flex;flex-direction:column;justify-content:space-between">
+   <div style="display:flex;justify-content:space-between"><span style="opacity:.85">${I.luck}</span><span>${I.arr}</span></div><div style="font-size:28px;font-weight:800;letter-spacing:-.8px">행운 추첨</div></div>
+  <div style="flex:1;background:#F0F7F3;color:var(--p-d);padding:24px;display:flex;flex-direction:column;justify-content:space-between">
+   <div style="display:flex;justify-content:space-between"><span>${I.stat}</span><span>${I.arr}</span></div><div style="font-size:28px;font-weight:800;letter-spacing:-.8px">통계 추첨</div></div>
+  <div style="background:#fff;padding:16px 0 18px;text-align:center" class="link">저장한 번호 8건 보기 ›</div>
+ </div>`});
+
+/* 6 지갑 */
+V.push({t:'6 · 지갑처럼 쌓인 용지',d:'저장한 번호를 지갑 속 카드처럼 겹쳐 쌓았습니다. 맨 위 한 장만 펼쳐 보이고, 누르면 다른 장이 위로 올라옵니다. 저장 기록이 작게 자리를 차지합니다.',
+html:`${topBar()}<div style="padding:4px 20px 0">
+ <div style="font-size:15px;color:var(--sub)">1254회 당첨 번호</div>
+ <div style="margin:12px 0 10px">${row(38,15,6)}</div>
+ <div style="font-size:16px;color:var(--t2)">1등 <b style="color:var(--text)">21억 4,380만원</b> · 12명</div>
+ <div style="margin-top:24px">${two('0')}</div>
+ <div style="display:flex;justify-content:space-between;align-items:baseline;margin:30px 0 12px"><b style="font-size:18px">저장한 번호</b><span class="link">전체 ›</span></div>
+ <div style="position:relative;height:210px">
+  <div style="position:absolute;left:16px;right:16px;top:0;height:60px;background:#EDEDE6;border-radius:6px"></div>
+  <div style="position:absolute;left:8px;right:8px;top:12px;height:60px;background:#F4F4EF;border-radius:6px;border:1px solid #E6E6DF"></div>
+  <div style="position:absolute;left:0;right:0;top:24px;background:#FCFCFA;border:1px solid #E6E6DF;border-radius:6px;padding:12px 16px;box-shadow:0 -2px 6px rgba(0,0,0,.04)">
+   <div style="display:flex;justify-content:space-between;font-size:13.5px;color:var(--sub);border-bottom:1px dashed #D9D9D2;padding-bottom:8px;margin-bottom:6px"><b style="color:var(--text);font-weight:600">행운 추첨 · 부자 되자</b><span>12.14</span></div>
+   ${slipLine(['A','03 11 19 24 32 40'])}${slipLine(['B','05 12 17 28 36 44'])}${slipLine(['C','02 09 21 22 33 45'])}
+  </div>
+ </div></div>`});
+
+/* 7 큰 공 */
+V.push({t:'7 · 큰 공',d:'당첨 번호 공을 아주 크게, 3개씩 두 줄로 놓았습니다. 공이 화면의 그림이 됩니다. 추첨 버튼은 아래에 하나로 묶었습니다.',
+html:`${topBar()}<div style="flex:1;display:flex;flex-direction:column;align-items:center;padding-top:6px">
+ <div style="display:flex;align-items:center;gap:18px"><span style="color:var(--t2)">${I.l}</span><b style="font-size:20px">1254회</b><span style="color:#DADDE1">${I.r}</span></div>
+ <div style="font-size:14.5px;color:var(--sub);margin-top:2px">12월 12일 토요일</div>
+ <div style="display:grid;grid-template-columns:repeat(3,72px);gap:14px 18px;margin:26px 0 16px">${W.map(n=>B(n,72,28,'box-shadow:inset 0 -4px 0 rgba(0,0,0,.08)')).join('')}</div>
+ <div style="display:flex;align-items:center;gap:10px;font-size:16px;color:var(--t2)">보너스 ${B(BON,40,16)}</div>
+ <div style="font-size:16px;color:var(--t2);margin-top:16px">1등 <b style="color:var(--text)">21억 4,380만원</b> · 12명</div>
+ <div style="flex:1"></div></div>${two()}${savedLink('16px 0 20px')}`});
+
+/* 8 타임라인 */
+V.push({t:'8 · 시간 순서',d:'회차 결과와 내가 저장한 번호를 날짜 순서대로 한 줄에 꿰었습니다. 「이번 주에 뭘 뽑았고, 결과는 뭐였나」가 위에서 아래로 읽힙니다.',
+html:`${topBar()}<div style="flex:1;padding:4px 20px 0;position:relative">
+ <div style="position:absolute;left:31px;top:18px;bottom:0;width:2px;background:var(--line)"></div>
+ ${[
+  ['오늘 12.14','저장 · 행운 추첨','slip'],
+  ['12.12 토','1254회 추첨','win'],
+  ['12.10','저장 · 통계 추첨','slip2'],
+  ['12.05 토','1253회 추첨','win2']
+ ].map(([d,t,k])=>`<div style="display:flex;gap:14px;margin-bottom:18px;position:relative">
+   <div style="width:24px;flex:none;display:flex;justify-content:center;padding-top:4px"><div style="width:12px;height:12px;border-radius:50%;background:${k.startsWith('win')?'var(--p)':'#fff'};border:2px solid ${k.startsWith('win')?'var(--p)':'#C9CED3'}"></div></div>
+   <div style="flex:1"><div style="font-size:13.5px;color:var(--sub)">${d}</div><div style="font-size:16.5px;font-weight:700;margin:2px 0 8px">${t}</div>
+   ${k==='win'?`${row(30,12.5,4)}<div style="font-size:14.5px;color:var(--t2);margin-top:8px">1등 21억 4,380만원 · 12명</div>`:
+     k==='win2'?row(30,12.5,4).replace(/>3</,'>5<').replace(/>14</,'>9<'):
+     `<div style="background:#FCFCFA;border:1px solid #E8E8E1;border-radius:4px;padding:8px 12px">${slipLine(['A',k==='slip'?'03 11 19 24 32 40':'07 13 22 29 34 41'])}${slipLine(['B',k==='slip'?'05 12 17 28 36 44':'01 07 18 25 34 39'])}</div>`}
+   </div></div>`).join('')}
+ </div>
+ <div style="background:#fff;border-top:1px solid var(--line);padding:12px 0 16px">${two()}</div>`});
+
+/* 9 리모컨 */
+V.push({t:'9 · 큰 버튼 두 개',d:'TV 리모컨처럼 아래쪽에 아주 큰 버튼 두 개만 둡니다. 버튼 안 글자는 22px. 위쪽은 이번 회차 결과만 간단히.',
+html:`<div style="background:var(--grey);flex:1;display:flex;flex-direction:column">${topBar()}
+ <div style="padding:6px 20px 0;text-align:center">
+  <div style="font-size:16px;color:var(--sub)">1254회 · 12월 12일</div>
+  <div style="display:flex;justify-content:center;margin:14px 0 12px">${row(38,15,6)}</div>
+  <div style="font-size:16px;color:var(--t2)">1등 <b style="color:var(--text)">21억 4,380만원</b></div>
+ </div>
+ <div style="flex:1"></div>
+ <div style="padding:0 16px;display:grid;gap:10px">
+  <div style="background:var(--p);color:#fff;border-radius:22px;height:132px;padding:22px;display:flex;flex-direction:column;justify-content:space-between"><span>${I.luck}</span><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:24px">행운 추첨</b>${I.arr}</div></div>
+  <div style="background:#fff;color:var(--text);border-radius:22px;height:132px;padding:22px;display:flex;flex-direction:column;justify-content:space-between"><span style="color:var(--p)">${I.stat}</span><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:24px">통계 추첨</b><span style="color:var(--sub)">${I.arr}</span></div></div>
+ </div>${savedLink('16px 0 22px')}</div>`});
+
+/* 10 게시판 */
+V.push({t:'10 · 판매점 안내판',d:'복권 판매점에 붙어 있는 「이번 주 당첨 번호」 안내판처럼 만들었습니다. 위쪽 초록 띠에 제목, 아래 흰 판에 번호와 당첨금 표. (2등 · 3등은 1.2에서 받아 오지 않는 값이라 확인이 필요합니다.)',
+html:`${topBar()}<div style="margin:4px 16px 0;border:2px solid var(--p);border-radius:8px;overflow:hidden">
+  <div style="background:var(--p);color:#fff;text-align:center;padding:10px 0;font-size:17px;font-weight:700;letter-spacing:1px">제 1254 회 당첨 번호</div>
+  <div style="padding:18px 10px 16px;text-align:center">
+   <div style="display:flex;justify-content:center">${row(36,15,5,'')}</div>
+   <div style="font-size:13.5px;color:var(--sub);margin-top:10px">2026년 12월 12일 추첨</div>
+  </div>
+  <div style="border-top:1px solid var(--line)">
+   ${[['1등','21억 4,380만원','12명'],['2등','6,140만원','70명'],['3등','151만원','2,843명']].map(([a,b,c],i)=>`<div style="display:grid;grid-template-columns:48px 1fr 70px;padding:11px 16px;font-size:15px;${i?'border-top:1px solid var(--line)':''}"><b style="color:${i?'var(--t2)':'var(--p)'}">${a}</b><span style="font-weight:${i?500:700}">${b}</span><span style="text-align:right;color:var(--sub)">${c}</span></div>`).join('')}
+  </div></div>
+ <div style="display:flex;justify-content:center;gap:28px;margin-top:14px;font-size:15px;color:var(--t2)"><span>‹ 지난 회차</span><span style="color:#C9CED3">다음 회차 ›</span></div>
+ <div style="flex:1"></div>${two()}${savedLink('16px 0 20px')}`});
+
+const grid=document.getElementById('grid');
+V.forEach(v=>{const d=document.createElement('div');d.className='ver';
+ d.innerHTML=`<div class="vh">${v.t}<span>${v.d}</span></div><div class="phone">${v.html}</div>`;grid.appendChild(d)});
+</script>
+</body>
+</html>

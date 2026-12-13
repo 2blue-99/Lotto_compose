@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>2.0 1등 지도 — 확정</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  :root{--g:#1E9E62;--g-deep:#147A4A;--g-soft:#EAF6EF;--ink:#171C1A;--ink2:#3E4743;--mute:#717B76;--faint:#A9B1AD;--hair:#ECEFED;--paper:#F3F5F4}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Pretendard,system-ui,sans-serif;background:#DCE0DE;color:var(--ink);padding:32px 32px 80px;-webkit-font-smoothing:antialiased;letter-spacing:-.25px}
+  h1{font-size:22px;font-weight:700;margin-bottom:6px}
+  .lead{color:var(--ink2);font-size:14px;line-height:1.75;margin-bottom:30px;max-width:1200px}
+  .grid{display:flex;flex-wrap:wrap;gap:44px 36px}
+  .ver{width:375px}
+  .vh{margin-bottom:14px;font-size:17px;font-weight:700}
+  .vh span{display:block;font-size:13.5px;color:var(--ink2);font-weight:400;margin-top:5px;line-height:1.65;min-height:66px}
+  .phone{width:375px;height:800px;border-radius:40px;border:9px solid #0E100F;overflow:hidden;position:relative;display:flex;flex-direction:column;background:#fff;box-shadow:0 30px 60px -30px rgba(0,0,0,.35);user-select:none}
+  .phone.p{background:var(--paper)}
+  .sb{height:34px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:4px 26px 0;font-size:14px;font-weight:600}
+  .sb svg{height:11px}
+  .bar{height:52px;flex:none;display:flex;align-items:center;padding:0 6px 0 8px}
+  .bar b{font-size:19px;letter-spacing:-.5px;flex:1}
+  .ic{width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center}
+  .ic svg{width:23px;height:23px;stroke:var(--ink);stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .num{font-variant-numeric:tabular-nums}
+  .ball{border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;font-variant-numeric:tabular-nums;letter-spacing:-.5px;text-shadow:0 1px 1px rgba(0,0,0,.14);
+    background-image:radial-gradient(circle at 33% 27%,rgba(255,255,255,.6) 0,rgba(255,255,255,.12) 26%,rgba(255,255,255,0) 44%);box-shadow:inset 0 -3px 4px rgba(0,0,0,.10)}
+  .fx{box-shadow:inset 0 -3px 4px rgba(0,0,0,.10),0 0 0 2px #fff,0 0 0 3.5px var(--g)}
+  .scr{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none;padding-bottom:110px}
+  .machine{display:flex;flex-direction:column;align-items:center}
+  .chute{width:40px;height:16px;background:#D6E1DA;border-radius:0 0 8px 8px}
+  .stand{width:110px;height:9px;background:#D6E1DA;border-radius:5px;margin-top:6px}
+  .kw{text-align:center;font-size:16.5px;color:var(--ink2);margin:16px 0 12px}
+  .kw b{color:var(--ink)}
+  /* 결과 용지 */
+  .slip{margin:0 14px;background:#FDFDFB;border:1px solid #E8E8E1;border-radius:4px;position:relative;padding:4px 0}
+  .slip::before{content:'';position:absolute;left:-1px;right:-1px;top:-1px;height:6px;background:radial-gradient(circle at 5px 0,var(--bgc,#fff) 3.2px,transparent 3.6px) repeat-x;background-size:10px 6px}
+  .row{padding:11px 12px 10px 14px;border-bottom:1px dashed #DEDED7;cursor:pointer}
+  .row:last-child{border-bottom:none}
+  .rt{display:flex;align-items:center;gap:8px}
+  .rt > i{font-style:normal;font-weight:700;color:#A3AAA6;font-size:16px;width:16px}
+  .bs .ball{width:36px!important;height:36px!important;font-size:15px!important}
+  .bs{display:flex;gap:5px;flex:1}
+  .cb{width:26px;height:26px;border-radius:50%;border:2px solid #D3D9D6;display:flex;align-items:center;justify-content:center;flex:none;cursor:pointer}
+  .cb.on{background:var(--g);border-color:var(--g)}
+  .ix{font-size:15.5px;color:var(--mute);margin:8px 0 0 24px;display:flex;align-items:center;gap:4px}
+  .ix b{color:var(--ink2);font-weight:600}
+  .ix .ch{margin-left:auto;display:flex;align-items:center;color:var(--faint)}
+  .ix .ch svg{width:18px;height:18px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+  .row.open .ix .ch svg{transform:rotate(180deg)}
+  .row.off .bs,.row.off .ix{opacity:.4}
+  .more{display:none;margin:12px 0 2px 22px}
+  .row.open .more{display:block}
+  .tiles{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .tile{background:var(--paper);border-radius:12px;padding:10px 12px}
+  .tile span{font-size:14px;color:var(--mute);display:block}
+  .tile b{font-size:21px;letter-spacing:-.4px;display:block;margin:2px 0 1px}
+  .tile small{font-size:13.5px;color:var(--g-deep);font-weight:600}
+  .lst{margin-top:8px}
+  .lst div{display:flex;justify-content:space-between;align-items:center;padding:10px 2px;border-top:1px solid var(--hair);font-size:16px;color:var(--mute)}
+  .lst div b{color:var(--ink);font-weight:600}
+  .zone{display:flex;gap:3px;align-items:flex-end;height:22px}
+  .zone i{width:14px;border-radius:2px}
+  .bottom{position:absolute;left:0;right:0;bottom:0;padding:12px 16px 22px;background:#fff;box-shadow:0 -10px 30px -14px rgba(0,0,0,.18);border-radius:24px 24px 0 0;z-index:5}
+  .btns{display:flex;gap:10px}
+  .cta{flex:1;height:62px;border-radius:18px;background:var(--g);color:#fff;display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:700;cursor:pointer}
+  .cta.sub{flex:none;width:118px;background:var(--paper);color:var(--ink2)}
+  .cta.done{background:var(--g-soft);color:var(--g-deep)}
+  .dr{display:flex;flex-wrap:wrap;gap:6px 5px;margin:0 -4px 12px}
+  .dr i{font-style:normal;height:34px;padding:0 12px;border-radius:17px;background:var(--g-soft);color:var(--g-deep);font-size:14px;font-weight:600;display:inline-flex;align-items:center}
+  .toast{position:absolute;left:50%;transform:translateX(-50%);bottom:110px;background:rgba(23,28,26,.92);color:#fff;font-size:15px;padding:12px 18px;border-radius:12px;white-space:nowrap;z-index:6;display:flex;align-items:center;gap:8px}
+  .box{background:#fff;border-radius:20px;margin:6px 14px 12px;padding:16px 16px 12px}
+  .bh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+  .bh b{font-size:17px}
+  .bh span{font-size:13.5px;color:var(--mute)}
+  .bars{display:flex;align-items:flex-end;gap:2px;height:96px}
+  .bars i{flex:1;border-radius:3px 3px 1px 1px}
+  .axis{display:flex;gap:2px;border-top:1px solid #E3E8E5;padding-top:4px}
+  .axis span{flex:1;font-size:11px;color:var(--faint);text-align:center;white-space:nowrap}
+  .sec{display:flex;justify-content:space-between;align-items:baseline;margin:6px 22px 12px}
+  .sec b{font-size:17.5px}
+  .sec span{font-size:14px;color:var(--mute)}
+  .rsel{display:flex;align-items:center;padding:4px 10px 14px}
+  .ra{width:52px;height:52px;border-radius:16px;background:var(--paper);display:flex;align-items:center;justify-content:center;color:var(--ink2);cursor:pointer;flex:none}
+  .ra.off{opacity:.3;pointer-events:none}
+  .rt2{flex:1;text-align:center}.rt2 b{display:block;font-size:24px;font-weight:800;letter-spacing:-.6px}.rt2 small{font-size:15px;color:var(--mute)}
+  .map{position:relative;height:300px;margin:0 0 4px;overflow:hidden;background:#DCEBF3}
+  .map svg.land{position:absolute;inset:0;width:100%;height:100%}
+  .streets{position:absolute;inset:0;opacity:0;pointer-events:none;background:
+    linear-gradient(90deg,transparent 47%,#fff 47%,#fff 49.5%,transparent 49.5%) 0 0/120px 100%,
+    linear-gradient(0deg,transparent 46%,#fff 46%,#fff 48%,transparent 48%) 0 0/100% 90px,
+    linear-gradient(28deg,transparent 49%,#fff 49%,#fff 50.5%,transparent 50.5%) 0 0/260px 200px,#F1F0EA}
+  .labels i{position:absolute;transform:translate(-50%,-50%);font-style:normal;font-size:11.5px;color:#9AA39E;font-weight:600;pointer-events:none}
+  .pin{position:absolute;transform:translate(-50%,-100%);cursor:pointer;display:block;line-height:0;transition:transform .2s}
+  .pin.on{transform:translate(-50%,-100%) scale(1.3)}
+  .pin em{position:absolute;top:2px;left:50%;transform:translateX(-50%);width:20px;height:20px;border-radius:50%;background:#fff;color:#147A4A;font:800 12.5px/20px Pretendard,sans-serif;font-style:normal;text-align:center;margin-top:4.5px}
+  .pin b{position:absolute;bottom:42px;left:50%;transform:translateX(-50%);white-space:nowrap;background:#191F1C;color:#fff;font-size:13px;line-height:1;padding:7px 10px;border-radius:9px}
+  .bub{position:absolute;transform:translate(-50%,-50%);min-width:46px;height:46px;padding:0 8px;border-radius:23px;background:#1E9E62;color:#fff;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.2);font-size:15px;font-weight:800;display:flex;align-items:center;justify-content:center;cursor:pointer}
+  .whole{position:absolute;right:12px;top:12px;height:40px;padding:0 14px;border-radius:20px;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.15);font-size:15px;font-weight:700;display:flex;align-items:center;cursor:pointer}
+  .list{padding:0 16px}
+  .lh{font-size:15px;font-weight:700;color:var(--mute);margin:16px 6px 10px}
+  .card{background:#fff;border-radius:18px;box-shadow:inset 0 0 0 1px #E6EAE8;padding:16px 18px;margin-bottom:10px;cursor:pointer;transition:box-shadow .2s}
+  .card.on{box-shadow:inset 0 0 0 2px var(--g)}
+  .ch2{display:flex;align-items:center;gap:8px}.ch2 b{font-size:18.5px;letter-spacing:-.4px}
+  .many{height:26px;padding:0 9px;border-radius:13px;background:var(--g);color:#fff;font-size:13.5px;font-weight:700;display:inline-flex;align-items:center}
+  .ad{font-size:15.5px;color:var(--ink2);margin-top:5px;line-height:1.45}
+  .tg{display:flex;gap:5px;margin-top:9px}.tg i{font-style:normal;height:26px;padding:0 9px;border-radius:7px;background:var(--paper);color:var(--mute);font-size:13.5px;font-weight:600;display:inline-flex;align-items:center}
+  .go2{margin-top:12px;height:52px;border-radius:14px;background:var(--g-soft);color:var(--g-deep);font-size:17px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:6px;animation:fi .25s}
+  .net{font-size:15.5px;color:var(--mute);padding:6px 6px 0}.net b{color:var(--ink)}
+  .empty{text-align:center;font-size:17px;color:var(--ink2);padding:34px 10px;line-height:1.6}.empty small{font-size:15px;color:var(--mute)}
+  @keyframes fi{from{opacity:0;transform:translateY(-4px)}}
+</style>
+</head>
+<body>
+<h1>2.0 1등 판매점 지도 — 확정 (눌러 보세요)</h1>
+<p class="lead">자료는 동행복권 「당첨 판매점 조회」에서 회차별로 받습니다(상호 · 주소 · 자동/수동 · 위도/경도). 지도는 앱 안에 넣고, 실제로는 지도 서비스(구글 · 네이버 · 카카오 중 하나)의 지도가 이 자리에 들어갑니다. 여기 그린 지도는 자리를 보여 주는 그림입니다. 판매점은 실제 1254 · 1253회 자료입니다.</p>
+<div class="grid" id="grid"></div>
+<script>
+const BC=n=>n<=10?'#F7B500':n<=20?'#4FB6E8':n<=30?'#F7615E':n<=40?'#A3A8AD':'#9ECB2E';
+const LIGHT=n=>n<=10?'#FDE9A6':n<=20?'#CDEBF8':n<=30?'#FFD3D3':n<=40?'#E2E2E2':'#E3F1B8';
+const B=(n,s,f,c='')=>`<div class="ball ${c}" style="width:${s}px;height:${s}px;font-size:${f}px;background-color:${BC(n)}">${n}</div>`;
+const SB=`<div class="sb"><span class="num">9:41</span><svg viewBox="0 0 64 11"><rect x="0" y="6" width="3" height="5" rx="1" fill="#171C1A"/><rect x="5" y="4" width="3" height="7" rx="1" fill="#171C1A"/><rect x="10" y="2" width="3" height="9" rx="1" fill="#171C1A"/><rect x="15" y="0" width="3" height="11" rx="1" fill="#171C1A"/><rect x="38" y="0.5" width="22" height="10" rx="3" fill="none" stroke="#171C1A"/><rect x="40" y="2.5" width="16" height="6" rx="1.5" fill="#171C1A"/><rect x="61" y="3.5" width="2" height="4" rx="1" fill="#171C1A"/></svg></div>`;
+const I={back:'<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',
+ copy:'<svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>',
+ share:'<svg viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4"/><path d="M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>'};
+const CK='<svg width="13" height="13" viewBox="0 0 12 12"><path d="M2.5 6.2l2.3 2.3 4.7-5" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const CH='<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>';
+const BAR=t=>`<div class="bar"><span class="ic">${I.back}</span><b>${t}</b><span class="ic">${I.copy}</span><span class="ic">${I.share}</span></div>`;
+
+/* 지표(목업용 계산 — 앱에서는 domain) */
+const LAST=[3,14,26,31,38,42];
+const odd=g=>g.filter(n=>n%2).length,high=g=>g.filter(n=>n>=23).length,sum=g=>g.reduce((a,b)=>a+b,0);
+const ac=g=>{const s=new Set();for(let i=0;i<6;i++)for(let j=i+1;j<6;j++)s.add(g[j]-g[i]);return s.size-5};
+const tail=g=>g.reduce((a,n)=>a+n%10,0);
+const cons=g=>g.slice(1).filter((n,i)=>n-g[i]===1).length;
+const zone=g=>[0,0,0,0,0].map((_,z)=>g.filter(n=>Math.min(4,Math.floor((n-1)/10))===z).length);
+const OEP={'0:6':'1%','1:5':'8%','2:4':'24%','3:3':'33%','4:2':'25%','5:1':'8%','6:0':'1%'};
+const sumP=s=>s<=100?['~100','11%']:s<=140?['101~140','41%']:s<=180?['141~180','38%']:['181~','10%'];
+const acP=a=>a>=7?'73%':a>=5?'22%':'5%';
+
+const RAW={1254:[["마션","서울 중랑구 봉화산로56길 69, 1층(신내동)","자동",37.605689,127.09811],["오케이상사","서울 서초구 신반포로 176 센트럴시티내 100호 매점","자동",37.504916,127.003696],["인터넷 복권판매사이트","동행복권(dhlottery.co.kr)","수동",0,0],["현대서점","서울 동작구 등용로 127 103동 2호","자동",37.513,126.931],["로또복권","서울 도봉구 도봉로113길 15","자동",37.648042,127.03317],["NICE","서울 강동구 성내로6길 40 1층","자동",37.528218,127.12199],["노다지복권방","인천 미추홀구 한나루로 400 125호","자동",37.443245,126.66467],["솔드아웃(용현점)","인천 미추홀구 독배로 390-1 1층","자동",37.454516,126.64916],["중흥마트","광주 북구 문산로 30 중흥2차 아파트상가 1층","자동",35.184678,126.92274],["아름복권","광주 광산구 임방울대로 154-24 B동 102호","반자동",35.174861,126.81967],["신나는복권방","경기 파주시 문향로 51-1","자동",37.85652,126.78517],["노다지복권방","경기 용인시 처인구 금령로 130","자동",37.235192,127.21056],["로또명당","경기 시흥시 신현로 21-1 101호","자동",37.407069,126.7871],["풍전슈퍼","경기 부천시 조마루로 428","자동",37.497089,126.79116],["정슈퍼마켓","경기 남양주시 퇴계원로 17 1층","자동",37.648552,127.1404],["부엉이로또명당","경기 광주시 경충대로 2149","수동",37.40899,127.20477],["부엉이로또명당","경기 광주시 경충대로 2149","수동",37.40899,127.20477],["부엉이로또명당","경기 광주시 경충대로 2149","수동",37.40899,127.20477],["부엉이로또명당","경기 광주시 경충대로 2149","수동",37.40899,127.20477],["부엉이로또명당","경기 광주시 경충대로 2149","수동",37.40899,127.20477]],
+1253:[["일등명당로또방","서울 성북구 화랑로 61 1층 2호(하월곡동)","수동",37.602643,127.03919],["한삼인 홍제역점","서울 서대문구 통일로 457","수동",37.589208,126.94324],["로또박사","서울 서대문구 통일로 169","자동",37.568938,126.96337],["스파","서울 노원구 동일로 1493 주공10단지 종합상가 111","자동",37.661671,127.05789],["원바이원","부산 중구 흑교로 18","자동",35.101133,129.02531],["광땡복권","부산 동구 초량중로 72","자동",35.118167,129.03902],["대박나라","광주 광산구 월곡산정로 7 1층","자동",35.166792,126.80292],["정부청사복권","대전 서구 대덕대로 325 스타게이트씨네몰 1층 1호","자동",36.361916,127.37892],["이마트24 울산삼산본동점","울산 남구 돋질로 445","수동",35.542731,129.35351],["로또24시편의점","경기 안산시 단원구 달미로 85 1층 101호","수동",37.343466,126.81496],["바로전산","경기 광명시 오리로 1000","자동",37.480211,126.85236],["유천복권방","강원 강릉시 선수촌로 79-29 104호","반자동",37.757751,128.86695],["시민슈퍼","충남 서산시 문화로 51 102호","수동",36.78567,126.44793],["흥건슈퍼","전북 전주시 완산구 거마평로 25","자동",35.794404,127.115781],["불국사명당복권","경북 경주시 산업로 3033","수동",35.776509,129.29815],["함안 복권방","경남 함안군 함안대로 552 1층","자동",35.275862,128.40574]]};
+const DATE={1254:'2026년 12월 12일',1253:'2026년 12월 5일',261:'2007년 12월 15일'};
+function group(e){const L=RAW[e]||[],m=new Map(),net=[];for(const s of L){if(!s[3]){net.push(s);continue}const k=s[0]+s[1];if(!m.has(k))m.set(k,{n:s[0],a:s[1],t:[],lat:s[3],lng:s[4]});m.get(k).t.push(s[2])}
+  const st=[...m.values()].sort((a,b)=>b.t.length-a.t.length);return {st,net,total:L.length}}
+const KOR=[[126.15,37.75],[126.6,37.78],[127.0,38.0],[127.5,38.3],[128.1,38.33],[128.37,38.6],[128.6,38.15],[128.95,37.7],[129.3,37.2],[129.45,36.6],[129.43,36.0],[129.55,35.95],[129.35,35.45],[129.1,35.1],[128.6,35.0],[128.1,34.85],[127.6,34.7],[127.3,34.45],[126.8,34.3],[126.35,34.4],[126.3,34.75],[126.45,35.1],[126.5,35.6],[126.7,35.95],[126.5,36.3],[126.15,36.7],[126.3,36.95],[126.75,37.0],[126.6,37.3],[126.55,37.55]];
+const PX=(lng,lat)=>[(lng-125.6)*100,(38.9-lat)*125];
+const CITIES=[['서울',126.98,37.57],['인천',126.70,37.46],['대전',127.38,36.35],['대구',128.60,35.87],['광주',126.85,35.16],['부산',129.07,35.18],['울산',129.31,35.54],['강릉',128.88,37.75],['전주',127.15,35.82],['제주',126.53,33.45]];
+const PIN=`<svg viewBox="0 0 30 38" width="30" height="38"><path d="M15 37C15 37 2 23.5 2 14.5a13 13 0 0 1 26 0C28 23.5 15 37 15 37z" fill="#1E9E62" stroke="#fff" stroke-width="2"/><circle cx="15" cy="14.5" r="5" fill="#fff"/></svg>`;
+const ARR=d=>`<svg viewBox="0 0 24 24" style="width:26px;height:26px;stroke:currentColor;stroke-width:2.4;fill:none;stroke-linecap:round;stroke-linejoin:round"><path d="${d?'M9 5l7 7-7 7':'M15 5l-7 7 7 7'}"/></svg>`;
+const NAV=`<svg viewBox="0 0 24 24" style="width:19px;height:19px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round"><path d="M3 11l18-8-8 18-2-8z"/></svg>`;
+const FULL={cx:PX(127.75,35.85)[0],cy:PX(127.75,35.85)[1],s:0.4};
+
+function mapScreen(ph,o){
+  const S={e:o.e||1254,sel:-1,view:{...FULL}};
+  ph.innerHTML=`${SB}<div class="bar"><span class="ic">${I.back}</span><b>1등 판매점 지도</b></div>
+   <div class="scr" style="padding-bottom:24px">
+    <div class="rsel"><span class="ra prev">${ARR(0)}</span><div class="rt2"><b class="num"></b><small></small></div><span class="ra next">${ARR(1)}</span></div>
+    <div class="map"><svg class="land"><g class="tf"><rect x="-2000" y="-2000" width="5000" height="5000" fill="#DCEBF3"/>
+      <polygon points="${KOR.map(p=>PX(...p).join(',')).join(' ')}" fill="#F4F3EE" stroke="#CFD6CF" stroke-width="1.5" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>
+      <ellipse cx="${PX(126.55,33.38)[0]}" cy="${PX(126.55,33.38)[1]}" rx="38" ry="17" fill="#F4F3EE" stroke="#CFD6CF" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
+     </g></svg><div class="streets"></div><div class="labels"></div><div class="pins"></div>
+     <div class="whole">전국 보기</div></div>
+    <div class="list"></div>
+   </div>`;
+  const q=s=>ph.querySelector(s),map=q('.map'),W=362,H=300;
+  const proj=(lng,lat)=>{const [x,y]=PX(lng,lat),v=S.view;return [(x-v.cx)*v.s+W/2,(y-v.cy)*v.s+H/2]};
+  let G;
+  const place=()=>{const v=S.view;q('.tf').setAttribute('transform',`translate(${W/2-v.cx*v.s} ${H/2-v.cy*v.s}) scale(${v.s})`);
+    q('.streets').style.opacity=Math.max(0,Math.min(1,(v.s-6)/10));
+    q('.labels').innerHTML=v.s<6?CITIES.map(c=>{const [x,y]=proj(c[1],c[2]);return `<i style="left:${x}px;top:${y}px">${c[0]}</i>`}).join(''):'';
+    const cl=[];G.st.forEach((s,i)=>{const [x,y]=proj(s.lng,s.lat);const c=cl.find(c=>Math.hypot(c.x-x,c.y-y)<34);if(c&&S.sel!==i&&!c.idx.includes(S.sel)){c.idx.push(i);c.n+=s.t.length}else cl.push({x,y,idx:[i],n:s.t.length})});
+    q('.pins').innerHTML=cl.map((c,k)=>c.idx.length>1?`<span class="bub" data-k="${k}" style="left:${c.x}px;top:${c.y}px">${c.idx.length}곳</span>`:
+      (i=>`<span class="pin ${S.sel===i?'on':''}" data-i="${i}" style="left:${c.x}px;top:${c.y}px;z-index:${S.sel===i?9:1}">${PIN}${G.st[i].t.length>1?`<em>${G.st[i].t.length}</em>`:''}${S.sel===i?`<b>${G.st[i].n}</b>`:''}</span>`)(c.idx[0])).join('');
+    q('.pins').querySelectorAll('.pin').forEach(p=>p.onclick=()=>select(+p.dataset.i));
+    q('.pins').querySelectorAll('.bub').forEach(b=>b.onclick=()=>{const c=cl[+b.dataset.k],ps=c.idx.map(i=>PX(G.st[i].lng,G.st[i].lat)),xs=ps.map(p=>p[0]),ys=ps.map(p=>p[1]);
+      const w=Math.max(...xs)-Math.min(...xs),h=Math.max(...ys)-Math.min(...ys);fly({cx:(Math.max(...xs)+Math.min(...xs))/2,cy:(Math.max(...ys)+Math.min(...ys))/2,s:Math.min(22,Math.min((W-90)/(w||1),(H-110)/(h||1)))})});
+    q('.whole').style.display=v.s>1?'flex':'none'};
+  let anim;
+  const fly=(to)=>{cancelAnimationFrame(anim);const fr={...S.view},t0=performance.now(),D=650;
+    const tick=t=>{let k=Math.min(1,(t-t0)/D);k=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
+      const ls=Math.log(fr.s)+(Math.log(to.s)-Math.log(fr.s))*k;S.view={cx:fr.cx+(to.cx-fr.cx)*k,cy:fr.cy+(to.cy-fr.cy)*k,s:Math.exp(ls)};place();if(k<1)anim=requestAnimationFrame(tick)};anim=requestAnimationFrame(tick)};
+  function select(i,instant){S.sel=i;list();if(i<0){instant?(S.view={...FULL},place()):fly(FULL);return}
+    const s=G.st[i],[x,y]=PX(s.lng,s.lat),to={cx:x,cy:y,s:22};if(instant){S.view=to;place()}else{fly(to);q('.scr').scrollTo({top:0,behavior:'smooth'})}}
+  function list(){const L=q('.list');
+    if(!G.total){L.innerHTML=`<div class="empty">${S.e}회는 판매점 정보가 없습니다.<br><small>동행복권은 262회부터 판매점을 알려 줍니다.</small></div>`;return}
+    L.innerHTML=`<div class="lh">판매점 ${G.st.length}곳</div>`+G.st.map((s,i)=>{const cnt={};s.t.forEach(t=>cnt[t]=(cnt[t]||0)+1);
+      return `<div class="card ${S.sel===i?'on':''}" data-i="${i}"><div class="ch2"><b>${s.n}</b>${s.t.length>1?`<span class="many">1등 ${s.t.length}번</span>`:''}</div>
+      <div class="ad">${s.a}</div><div class="tg">${Object.entries(cnt).map(([k,v])=>`<i>${k}${v>1?' '+v:''}</i>`).join('')}</div>
+      ${S.sel===i?`<div class="go2">${NAV}길찾기</div>`:''}</div>`}).join('')+(G.net.length?`<div class="net">인터넷으로 산 1등 <b>${G.net.length}명</b> (동행복권 홈페이지)</div>`:'');
+    L.querySelectorAll('.card').forEach(c=>c.onclick=e=>{if(e.target.closest('.go2'))return;const i=+c.dataset.i;select(S.sel===i?-1:i)})}
+  function load(e,instant){S.e=e;G=group(e);q('.rt2 b').textContent=`${e}회 1등`;q('.rt2 small').textContent=G.total?`${DATE[e]||''} 추첨 · ${G.total}게임`:(DATE[e]||'');
+    q('.next').classList.toggle('off',e>=1254);S.sel=-1;select(-1,instant);}
+  q('.prev').onclick=()=>load(S.e===1253?261:S.e-1);q('.next').onclick=()=>{if(S.e<1254)load(S.e===261?1253:S.e+1)};
+  q('.whole').onclick=()=>select(-1);
+  load(S.e,true);if(o.sel!=null)select(o.sel,true);
+}
+const V=[
+ {t:'① 처음 들어왔을 때 — 이번 회차 전국',d:'홈의 「1등 지도」 타일을 누르면 열립니다. 맨 위 큰 화살표로 회차를 넘기고, 지도에는 1등이 나온 판매점이 초록 핀으로 찍히고, 가까이 모인 곳은 「13곳」 같은 동그라미로 묶입니다(누르면 그 지역으로 다가감). 한 곳에서 여러 번 나오면 핀에 숫자. 아래는 판매점 목록(여러 번 나온 곳이 위). 인터넷으로 산 1등은 지도에 찍지 않고 맨 아래 한 줄.',o:{}},
+ {t:'② 판매점을 눌렀을 때',d:'목록 카드나 핀을 누르면 지도가 그 판매점으로 부드럽게 다가가고, 핀 위에 이름이 붙습니다. 카드에 [길찾기](휴대폰의 지도 앱으로 연결). 오른쪽 위 [전국 보기]로 돌아갑니다. 손가락 두 개로 넓히고 좁히는 동작은 몰라도 됩니다.',o:{sel:0}},
+ {t:'③ 지난 회차',d:'왼쪽 화살표를 누르면 지난 회차(1253회)로 바뀝니다. 실제 동행복권 자료입니다(1254 · 1253회).',o:{e:1253}},
+ {t:'④ 판매점 정보가 없는 회차',d:'동행복권은 262회부터 판매점을 알려 줍니다. 그 전 회차는 지도만 보이고 안내 문구를 띄웁니다.',o:{e:261}}];
+
+const grid=document.getElementById('grid');
+V.forEach(v=>{const el=document.createElement('div');el.className='ver';el.innerHTML=`<div class="vh">${v.t}<span>${v.d}</span></div><div class="phone"></div>`;grid.appendChild(el);mapScreen(el.querySelector('.phone'),v.o)});
+</script>
+</body>
+</html>

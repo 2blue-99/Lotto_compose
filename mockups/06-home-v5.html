@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>2.0 홈 — 위로 올렸을 때</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  :root{
+    --g:#1E9E62; --g-deep:#147A4A; --g-soft:#EAF6EF; --g-mist:#F3FAF6;
+    --ink:#171C1A; --ink2:#3E4743; --mute:#717B76; --faint:#A9B1AD; --hair:#ECEFED; --paper:#F5F7F6;
+    --mono:ui-monospace,"SF Mono",Consolas,"Roboto Mono",monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Pretendard,system-ui,sans-serif;background:#DCE0DE;color:var(--ink);padding:32px 32px 80px;-webkit-font-smoothing:antialiased;letter-spacing:-.25px}
+  h1{font-size:22px;font-weight:700;margin-bottom:6px}
+  .lead{color:var(--ink2);font-size:14px;line-height:1.75;margin-bottom:30px;max-width:1180px}
+  .grid{display:flex;flex-wrap:wrap;gap:44px 36px}
+  .ver{width:375px}
+  .vh{margin-bottom:14px;font-size:17px;font-weight:700}
+  .vh span{display:block;font-size:13.5px;color:var(--ink2);font-weight:400;margin-top:5px;line-height:1.65;min-height:66px}
+
+  .phone{width:375px;height:800px;border-radius:40px;border:9px solid #0E100F;overflow:hidden;position:relative;display:flex;flex-direction:column;background:#fff;box-shadow:0 30px 60px -30px rgba(0,0,0,.35)}
+  .sb{height:34px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:4px 26px 0;font-size:14px;font-weight:600}
+  .sb svg{height:11px}
+  .ab{height:52px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 10px 0 22px}
+  .brand{display:flex;align-items:center;gap:7px;font-size:18px;font-weight:800;letter-spacing:-.6px}
+  .ic{width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;color:var(--ink2)}
+  .ic svg{width:24px;height:24px;stroke:currentColor;stroke-width:1.75;fill:none;stroke-linecap:round;stroke-linejoin:round}
+
+  /* 로또 공 — 실제 공처럼 살짝 광택 */
+  .ball{border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;
+    font-variant-numeric:tabular-nums;letter-spacing:-.5px;text-shadow:0 1px 1px rgba(0,0,0,.14);
+    background-image:radial-gradient(circle at 33% 27%,rgba(255,255,255,.6) 0,rgba(255,255,255,.12) 26%,rgba(255,255,255,0) 44%);
+    box-shadow:inset 0 -3px 4px rgba(0,0,0,.10)}
+  .balls{display:flex;align-items:center}
+  .plus{color:var(--faint);font-weight:500;margin:0 5px}
+
+  .num{font-variant-numeric:tabular-nums}
+  .chip{display:inline-flex;align-items:center;height:26px;padding:0 9px;border-radius:7px;background:var(--g-soft);color:var(--g-deep);font-size:13.5px;font-weight:700}
+  .navc{width:32px;height:32px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:var(--ink2);background:var(--paper)}
+  .navc.off{color:#CFD5D2}
+  .navc svg{width:18px;height:18px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+
+  /* 저장 용지 */
+  .slip{background:#FDFDFB;border-radius:4px;position:relative;padding:12px 16px 10px;border:1px solid #ECECE6}
+  .slip::before{content:'';position:absolute;left:-1px;right:-1px;top:-1px;height:6px;background:radial-gradient(circle at 5px 0,var(--bgc,#fff) 3.2px,transparent 3.6px) repeat-x;background-size:10px 6px}
+  .slip .h{display:flex;justify-content:space-between;align-items:baseline;font-size:13.5px;color:var(--mute);padding-bottom:8px;border-bottom:1px dashed #DCDCD5;margin-bottom:6px}
+  .slip .h b{font-size:14.5px;color:var(--ink);font-weight:600}
+  .slip .r{display:flex;gap:12px;font-family:var(--mono);font-size:15.5px;letter-spacing:.7px;padding:2px 0;color:#2A302D}
+  .slip .r i{font-style:normal;color:#A3AAA6}
+  .slip .more{font-size:13px;color:var(--mute);padding-top:3px}
+</style>
+</head>
+<body>
+<h1>2.0 홈 — 위로 올렸을 때 (휴대폰 안을 마우스 휠로 스크롤해 보세요)</h1>
+<p class="lead">세 화면은 같은 화면을 스크롤 위치만 다르게 놓은 것입니다. 어느 화면이든 안에서 휠을 굴리면 직접 움직여 볼 수 있습니다. 카드를 옆으로 밀어 회차를 바꾼 뒤 올리면, 위에 남는 한 줄도 그 회차로 바뀝니다.</p>
+<div class="grid" id="grid"></div>
+
+<script>
+const BC=n=>n<=10?'#F7B500':n<=20?'#4FB6E8':n<=30?'#F7615E':n<=40?'#A3A8AD':'#9ECB2E';
+const B=(n,s,f)=>`<div class="ball" style="width:${s}px;height:${s}px;font-size:${f}px;background-color:${BC(n)}">${n}</div>`;
+const W=[3,14,26,31,38,42],BON=17;
+const row=(s,f,g)=>`<div class="balls" style="gap:${g}px">${W.map(n=>B(n,s,f)).join('')}<span class="plus">+</span>${B(BON,s,f)}</div>`;
+const SB=`<div class="sb"><span class="num">9:41</span><svg viewBox="0 0 64 11"><rect x="0" y="6" width="3" height="5" rx="1" fill="#171C1A"/><rect x="5" y="4" width="3" height="7" rx="1" fill="#171C1A"/><rect x="10" y="2" width="3" height="9" rx="1" fill="#171C1A"/><rect x="15" y="0" width="3" height="11" rx="1" fill="#171C1A"/><rect x="38" y="0.5" width="22" height="10" rx="3" fill="none" stroke="#171C1A"/><rect x="40" y="2.5" width="16" height="6" rx="1.5" fill="#171C1A"/><rect x="61" y="3.5" width="2" height="4" rx="1" fill="#171C1A"/></svg></div>`;
+const MARK=`<svg width="22" height="22" viewBox="0 0 22 22"><circle cx="11" cy="11" r="10" fill="#1E9E62"/><circle cx="11" cy="11" r="5.2" fill="#fff"/><circle cx="9.3" cy="9.4" r="1.6" fill="#1E9E62" opacity=".35"/></svg>`;
+const I={
+ qr:'<svg viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16"/></svg>',
+ set:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
+ l:'<svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>',
+ r:'<svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>',
+ go:'<svg viewBox="0 0 24 24" style="width:20px;height:20px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round"><path d="M9 6l6 6-6 6"/></svg>'};
+const AB=(bg='')=>`<div class="ab" style="${bg}"><div class="brand">${MARK}행운로또</div><div><span class="ic">${I.qr}</span><span class="ic">${I.set}</span></div></div>`;
+
+/* 그림: 작은 추첨기 / 통계 */
+const drumArt=(s,line,fill,dots)=>`<svg width="${s}" height="${s}" viewBox="0 0 56 56">
+ <circle cx="28" cy="24" r="19" fill="${fill}" stroke="${line}" stroke-width="2"/>
+ <path d="M17 13a14 14 0 0 1 9-5" stroke="${line}" stroke-width="2" fill="none" stroke-linecap="round" opacity=".5"/>
+ ${dots.map(([x,y,c])=>`<circle cx="${x}" cy="${y}" r="4.6" fill="${c}"/>`).join('')}
+ <rect x="23" y="43" width="10" height="5" rx="1.5" fill="${line}"/><rect x="16" y="49" width="24" height="3.5" rx="1.75" fill="${line}"/></svg>`;
+const DOTS_W=[[20,34,'#fff'],[29,35,'rgba(255,255,255,.75)'],[37,32,'#fff'],[25,27,'rgba(255,255,255,.6)'],[33,25,'rgba(255,255,255,.85)']];
+const DOTS_C=[[20,34,'#F7B500'],[29,35,'#4FB6E8'],[37,32,'#F7615E'],[25,27,'#9ECB2E'],[33,25,'#A3A8AD']];
+const statArt=(s,line,acc)=>`<svg width="${s}" height="${s}" viewBox="0 0 56 56">
+ <path d="M8 48h40" stroke="${line}" stroke-width="2" stroke-linecap="round"/>
+ <rect x="12" y="30" width="7" height="16" rx="2" fill="${line}" opacity=".35"/><rect x="24.5" y="20" width="7" height="26" rx="2" fill="${acc}"/><rect x="37" y="26" width="7" height="20" rx="2" fill="${line}" opacity=".35"/>
+ <circle cx="28" cy="12" r="5" fill="${acc}"/></svg>`;
+
+const SAVED=`
+ <div class="slip"><div class="h"><b>행운 · 부자 되자</b><span class="num">12.14</span></div>
+  <div class="r"><i>A</i>03 11 19 24 32 40</div><div class="r"><i>B</i>05 12 17 28 36 44</div><div class="more">외 3게임</div></div>`;
+const SAVED2=`
+ <div class="slip"><div class="h"><b>통계 · 최근 1년</b><span class="num">12.10</span></div>
+  <div class="r"><i>A</i>07 13 22 29 34 41</div><div class="more">외 2게임</div></div>`;
+
+const SAVED3=`<div class="slip"><div class="h"><b>행운 · 우리 가족</b><span class="num">12.06</span></div><div class="r"><i>A</i>04 15 20 27 33 44</div><div class="r"><i>B</i>08 16 19 30 37 43</div><div class="more">외 3게임</div></div>`;
+const ROUNDS=[
+ {no:1252,date:'11월 28일 토요일',w:[1,12,20,24,36,44],b:8,pz:'25억 7,650만원',ppl:10},
+ {no:1253,date:'12월 5일 토요일',w:[5,9,18,27,33,41],b:22,pz:'18억 2,100만원',ppl:15},
+ {no:1254,date:'12월 12일 토요일',w:[3,14,26,31,38,42],b:17,pz:'21억 4,380만원',ppl:12}];
+const LAST=ROUNDS.length-1;
+const rowOf=(r,s,f,g)=>`<div class="balls" style="gap:${g}px">${r.w.map(n=>B(n,s,f)).join('')}<span class="plus" style="margin:0 3px">+</span>${B(r.b,s,f)}</div>`;
+const STAGE='background:linear-gradient(180deg,#E6F4EC 0%,#EFF8F3 100%)';
+const mapArt=(s,line,acc,fill='none')=>`<svg width="${s}" height="${s}" viewBox="0 0 56 56">
+ <path d="M8 17l13-5 14 5 13-5v28l-13 5-14-5-13 5z" fill="${fill}" stroke="${line}" stroke-width="2" stroke-linejoin="round"/>
+ <path d="M21 12v28M35 17v28" stroke="${line}" stroke-width="2" opacity=".45"/>
+ <path d="M35 36s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z" fill="${acc}"/><circle cx="35" cy="25" r="2.6" fill="#fff"/></svg>`;
+const latest=r=>r.no===ROUNDS[LAST].no?`<span style="display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:6px;background:var(--g);color:#fff;font-size:12px;font-weight:700;margin-left:8px;vertical-align:4px">최신</span>`:'';
+
+/* 카드 X — 티켓 */
+const cardX=r=>`<div style="position:relative;background:#fff;border-radius:20px;box-shadow:0 16px 30px -20px rgba(20,90,55,.55)">
+ <div style="height:62px;padding:0 18px;display:flex;justify-content:space-between;align-items:center">
+  <div class="num" style="font-size:27px;font-weight:800;letter-spacing:-1.2px">${r.no}<span style="font-size:17px;margin-left:1px">회</span>${latest(r)}</div>
+  <div style="font-size:13.5px;color:var(--mute)">${r.date.replace(' 토요일','')}</div></div>
+ <div style="border-top:1.5px dashed #E1E6E3;margin:0 16px"></div>
+ <span style="position:absolute;left:-9px;top:53px;width:18px;height:18px;border-radius:50%;background:#E9F5EE"></span>
+ <span style="position:absolute;right:-9px;top:53px;width:18px;height:18px;border-radius:50%;background:#E9F5EE"></span>
+ <div style="padding:18px 14px 16px"><div style="display:flex;justify-content:center">${rowOf(r,30,13,4)}</div>
+  <div style="display:flex;justify-content:space-between;align-items:baseline;margin:16px 4px 0"><span style="font-size:14px;color:var(--mute)">1등 · ${r.ppl}명</span><b class="num" style="font-size:18px;letter-spacing:-.5px">${r.pz}</b></div></div></div>`;
+
+/* 카드 Y — 공이 홈에 놓인 카드 */
+const cardY=r=>`<div style="background:#fff;border-radius:24px;padding:18px 14px 16px;box-shadow:0 16px 30px -20px rgba(20,90,55,.55)">
+ <div style="padding:0 4px"><div style="font-size:13.5px;color:var(--g-deep);font-weight:600">${r.date} 추첨</div>
+  <div class="num" style="font-size:30px;font-weight:800;letter-spacing:-1.3px;margin-top:2px">${r.no}<span style="font-size:18px;margin-left:1px">회</span>${latest(r)}</div></div>
+ <div style="margin-top:14px;background:#EEF7F2;border-radius:999px;padding:8px 6px;box-shadow:inset 0 2px 5px rgba(20,90,55,.16);display:flex;justify-content:center">${rowOf(r,29,12.5,4)}</div>
+ <div style="display:flex;justify-content:space-between;align-items:baseline;margin:15px 4px 0"><span style="font-size:14px;color:var(--mute)">1등 · ${r.ppl}명</span><b class="num" style="font-size:18px;letter-spacing:-.5px">${r.pz}</b></div></div>`;
+
+const slip=(t,d,rows,more)=>`<div class="slip"><div class="h"><b>${t}</b><span class="num">${d}</span></div>${rows.map((r,i)=>`<div class="r"><i>${'ABCDE'[i]}</i>${r}</div>`).join('')}${more?`<div class="more">외 ${more}게임</div>`:''}</div>`;
+const LOG=[SAVED,SAVED2,SAVED3,
+ slip('통계 · 최근 3개월','12.01',['02 10 21 25 35 45','06 11 18 29 38 40'],3),
+ slip('행운 · 생일','11.27',['09 17 23 28 31 39'],4),
+ slip('행운 · 로또 1등','11.20',['01 08 14 26 33 42','03 12 19 24 36 41'],3)].join('');
+const tile=(bg,col,art,t)=>`<div style="background:${bg};color:${col};border-radius:18px;height:108px;padding:14px 12px 13px;display:flex;flex-direction:column;justify-content:space-between">${art}<b style="font-size:16.5px;letter-spacing:-.5px">${t}</b></div>`;
+const M2=`<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
+ ${tile('var(--paper)','var(--ink)',drumArt(40,'#7D8782','#fff',[[20,34,'#B9C0BC'],[29,35,'#1E9E62'],[37,32,'#B9C0BC'],[25,27,'#CFD5D2'],[33,25,'#B9C0BC']]),'행운 추첨')}
+ ${tile('var(--paper)','var(--ink)',statArt(40,'#7D8782','#1E9E62'),'통계 추첨')}
+ ${tile('var(--paper)','var(--ink)',mapArt(40,'#7D8782','#1E9E62'),'1등 지도')}</div>`;
+const mini=r=>`<span class="num" style="font-size:18px;font-weight:800;letter-spacing:-.6px;margin-right:10px">${r.no}회</span>${rowOf(r,26,11.5,3)}`;
+
+const V=[
+ {t:'① 처음 (맨 위)',d:'2번 그대로입니다. 「저장한 번호」는 「추첨 기록」으로 바꿨습니다.',st:0},
+ {t:'② 조금 올렸을 때',d:'회차 카드가 위로 밀려 올라가며 흐려집니다. 아래 추첨 기록이 그만큼 올라옵니다.',st:110},
+ {t:'③ 다 올렸을 때',d:'회차 카드가 사라지면 맨 위에 「1254회 + 작은 공」 한 줄만 남습니다. 버튼 세 칸은 기록과 함께 올라가 안 보이고, 이 한 줄을 누르면 맨 위로 돌아갑니다.',st:296}];
+
+const grid=document.getElementById('grid');
+V.forEach(v=>{const d=document.createElement('div');d.className='ver';
+ d.innerHTML=`<div class="vh">${v.t}<span>${v.d}</span></div><div class="phone">
+  <div style="${STAGE};flex:none;position:relative;z-index:3">${SB}${AB()}</div>
+  <div class="scr" style="flex:1;min-height:0;overflow-y:auto;scrollbar-width:none;position:relative">
+   <div class="stage" style="background:#EBF6F0;padding:6px 0 40px"><div class="pg-view" style="overflow:hidden"><div class="pg-track"></div></div>
+    <div class="dots" style="display:flex;justify-content:center;gap:6px;margin-top:14px"></div></div>
+   <div style="background:#fff;border-radius:28px 28px 0 0;margin-top:-28px;position:relative;padding:22px 16px 30px;--bgc:#fff;min-height:700px">${M2}
+    <div style="margin:28px 6px 12px"><b style="font-size:18px;letter-spacing:-.4px">추첨 기록</b></div><div style="display:grid;gap:10px">${LOG}</div></div>
+  </div>
+  <div class="mini" style="position:absolute;left:0;right:0;top:86px;height:56px;background:#EBF6F0;display:flex;align-items:center;padding:0 22px;z-index:2;opacity:0;pointer-events:none;box-shadow:0 8px 14px -12px rgba(20,90,55,.5);cursor:pointer"></div></div>`;
+ grid.appendChild(d);
+ const view=d.querySelector('.pg-view'),track=d.querySelector('.pg-track'),dots=d.querySelector('.dots'),scr=d.querySelector('.scr'),mn=d.querySelector('.mini'),stage=d.querySelector('.pg-view');
+ const slideW=289,gap=8;
+ track.style.cssText='display:flex;gap:'+gap+'px;padding:4px 34px 14px;will-change:transform';
+ track.innerHTML=ROUNDS.map(r=>`<div class="sl" style="flex:none;width:${slideW}px;transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .35s">${cardX(r)}</div>`).join('');
+ dots.innerHTML=ROUNDS.map(()=>'<i style="display:block;height:7px;border-radius:4px;transition:all .3s"></i>').join('');
+ const sls=[...track.children],ds=[...dots.children];
+ let idx=LAST;
+ const go=(i,anim=true)=>{idx=Math.max(0,Math.min(LAST,i));track.style.transition=anim?'transform .35s cubic-bezier(.2,.8,.2,1)':'none';track.style.transform=`translateX(${-idx*(slideW+gap)}px)`;
+  sls.forEach((s,k)=>{s.style.transformOrigin=k<idx?'right center':'left center';s.style.transform=k===idx?'scale(1)':'scale(.92)';s.style.opacity=k===idx?1:.55});
+  ds.forEach((x,k)=>{x.style.width=k===idx?'20px':'7px';x.style.background=k===idx?'#1E9E62':'#C3D9CC'});
+  mn.innerHTML=mini(ROUNDS[idx]);};
+ go(idx,false);
+ const onScroll=()=>{const st=scr.scrollTop;const p=Math.max(0,Math.min(1,(st-150)/50));mn.style.opacity=p;mn.style.pointerEvents=p>.5?'auto':'none';
+  stage.style.opacity=1-Math.min(1,st/200);stage.style.transform=`scale(${1-Math.min(.06,st/2500)})`;};
+ scr.addEventListener('scroll',onScroll);mn.onclick=()=>scr.scrollTo({top:0,behavior:'smooth'});
+ requestAnimationFrame(()=>{scr.scrollTop=v.st;onScroll()});
+ let sx=null,base=0;const z=()=>d.querySelector('.phone').getBoundingClientRect().width/375;
+ view.addEventListener('pointerdown',e=>{sx=e.clientX;base=-idx*(slideW+gap);track.style.transition='none';view.setPointerCapture(e.pointerId)});
+ view.addEventListener('pointermove',e=>{if(sx===null)return;let dx=(e.clientX-sx)/z();if((idx===0&&dx>0)||(idx===LAST&&dx<0))dx*=.3;track.style.transform=`translateX(${base+dx}px)`});
+ const end=e=>{if(sx===null)return;const dx=(e.clientX-sx)/z();sx=null;if(dx<-50)go(idx+1);else if(dx>50)go(idx-1);else go(idx)};
+ view.addEventListener('pointerup',end);view.addEventListener('pointercancel',end);
+ view.style.cursor='grab';view.style.touchAction='pan-y';view.style.userSelect='none';
+});
+</script>
+</body>
+</html>

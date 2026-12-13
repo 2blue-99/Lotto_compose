@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>추첨기 공 45개 — 4가지</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  :root{--p:#1E9E62;--text:#191F28;--t2:#4E5968;--sub:#6B7684;--line:#EEF0F2;--grey:#F4F5F7}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Pretendard,system-ui,sans-serif;background:#E3E5E8;color:var(--text);padding:28px 28px 70px;-webkit-font-smoothing:antialiased;letter-spacing:-.2px}
+  h1{font-size:22px;font-weight:700;margin-bottom:6px}
+  .lead{color:var(--t2);font-size:14px;line-height:1.75;margin-bottom:16px;max-width:1240px}
+  .play{display:inline-flex;align-items:center;gap:8px;background:var(--text);color:#fff;border:none;border-radius:10px;padding:12px 18px;font:700 15px Pretendard;cursor:pointer;margin-bottom:26px}
+  .grid{display:flex;flex-wrap:wrap;gap:40px 26px}
+  .ver{width:360px}
+  .vh{margin-bottom:12px;font-size:17px;font-weight:700}
+  .vh em{font-style:normal;font-size:12px;color:#fff;background:var(--p);border-radius:5px;padding:2px 7px;margin-left:6px;vertical-align:2px}
+  .vh span{display:block;font-size:13.5px;color:var(--t2);font-weight:400;margin-top:4px;line-height:1.6;min-height:66px}
+  .phone{width:360px;height:760px;background:#fff;border-radius:34px;border:8px solid #101213;overflow:hidden;position:relative;display:flex;flex-direction:column}
+  .status{height:30px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:0 24px;font-size:13px;font-weight:600}
+  .bar{height:50px;display:flex;align-items:center;gap:2px;padding-left:6px}
+  .bar svg{width:24px;height:24px;stroke:var(--text);stroke-width:1.8;fill:none;margin:0 9px}
+  .bar b{font-size:18px}
+
+  .machine{display:flex;flex-direction:column;align-items:center;padding-top:6px}
+  .drum{position:relative;width:236px;height:236px;border-radius:50%;background:radial-gradient(circle at 38% 30%,#FFFFFF 0%,#F2F6F4 62%,#E7EEEA 100%);border:2px solid #DCE5DF;overflow:hidden}
+  .drum .shine{position:absolute;left:16%;top:9%;width:28%;height:13%;border-radius:50%;background:rgba(255,255,255,.9);transform:rotate(-25deg);z-index:5}
+  .chute{width:44px;height:20px;background:#DCE5DF;border-radius:0 0 8px 8px}
+  .stand{width:120px;height:10px;background:#DCE5DF;border-radius:5px;margin-top:6px}
+  .b{position:absolute;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-variant-numeric:tabular-nums;transition:transform .5s ease}
+  .out{display:flex;gap:6px;justify-content:center;margin-top:16px;height:36px}
+  .out .b{position:static}
+
+  .form{padding:18px 20px 0}
+  .lab{font-size:15px;color:var(--sub);margin-bottom:8px}
+  .field{background:var(--grey);border-radius:12px;height:58px;display:flex;align-items:center;padding:0 16px;font-size:18px;color:#A9B0B7}
+  .opt{display:flex;justify-content:space-between;font-size:16px;color:var(--t2);margin-top:14px;padding:14px 0;border-top:1px solid var(--line)}
+  .opt b{color:var(--text);font-weight:600}
+  .bottom{position:absolute;left:0;right:0;bottom:0;padding:12px 20px 18px;background:#fff}
+  .cta{height:62px;border-radius:14px;background:var(--p);color:#fff;display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:700}
+  .q{max-width:1240px;margin-top:40px;background:#fff;border-radius:12px;padding:16px 20px;font-size:14px;line-height:1.8;color:var(--t2)}
+  .q b{color:var(--text)}
+</style>
+</head>
+<body>
+<h1>추첨기 공 45개 — 4가지</h1>
+<p class="lead">행운 추첨 화면에 처음 들어왔을 때 추첨기 안에 공 45개가 모두 들어 있는 모습입니다. 아래 버튼을 누르면 네 화면이 한꺼번에 섞이고, 공 6개가 뽑혀 추첨기 아래로 나옵니다(뽑힌 공은 통에서 빠집니다).</p>
+<button class="play" id="play">▶ 추첨 해 보기</button>
+<div class="grid" id="grid"></div>
+
+<div class="q"><b>참고</b> — 실제 앱에서는 5게임이면 이 과정을 게임마다 짧게(합쳐서 2~3초) 반복하고, [건너뛰기]로 바로 결과를 볼 수 있게 합니다. 공 색은 지금 앱과 같은 번호대 색(1~10 노랑 · 11~20 파랑 · 21~30 빨강 · 31~40 회색 · 41~45 초록)입니다.</div>
+
+<script>
+const BC=n=>n<=10?'#FBC400':n<=20?'#69C8F2':n<=30?'#FF7272':n<=40?'#AAAAAA':'#B0D840';
+const LIGHT=n=>n<=10?'#FDE9A6':n<=20?'#CDEBF8':n<=30?'#FFD3D3':n<=40?'#E2E2E2':'#E3F1B8';
+const D=236, R=D/2-2;
+// 바닥에 쌓기: 아래에서부터 육각 배치
+function pile(s){const pts=[];let row=0;for(let y=R-s/2-1;pts.length<45&&y>-R;y-=s*0.87,row++){const half=Math.sqrt(Math.max(0,(R-s/2)**2-y*y));const off=row%2?s/2:0;for(let x=-half+off;x<=half&&pts.length<45;x+=s){pts.push([x+R+2,y+R+2])}}return pts}
+// 통 전체에 고르게
+function spread(s){let step=s*1.5,pts=[];
+  for(;;){pts=[];let row=0;for(let y=-R+s*0.8;y<R-s*0.6;y+=step*0.87,row++){const half=Math.sqrt(Math.max(0,(R-s*0.75)**2-y*y));const off=row%2?step/2:0;for(let x=-half+off;x<=half;x+=step)pts.push([x+R+2,y+R+2])}
+   if(pts.length>=45)break;step-=1}
+  const out=[];for(let i=0;i<45;i++)out.push(pts[Math.floor(i*pts.length/45)]);return out}
+const order=Array.from({length:45},(_,i)=>i+1).sort((a,b)=>((a*37)%45)-((b*37)%45));
+
+const OPTS=[
+ {t:'1 · 바닥에 쌓기',d:'공이 통 아래쪽에 쌓여 있습니다. 실제 추첨기와 가장 비슷하고, 위쪽이 비어 덜 빽빽합니다.',lay:'pile',size:26,style:'color'},
+ {t:'2 · 흐린 색',d:'45개를 통 전체에 고르게 두되 색을 연하게. 뽑힌 공만 진한 색으로 바뀌어 나옵니다.',lay:'spread',size:24,style:'light'},
+ {t:'3 · 흰 공에 색 숫자',d:'공은 모두 흰색이고 숫자만 번호대 색으로. 탁구공처럼 깔끔합니다. 뽑힌 공은 색 공으로 나옵니다.',lay:'pile',size:26,style:'white'},
+ {t:'4 · 바닥에 쌓기 + 흐린 색',rec:true,d:'1과 2를 합쳤습니다. 바닥에 연한 색으로 쌓여 있다가, 뽑힌 공만 진한 색으로 나옵니다.',lay:'pile',size:26,style:'light'},
+];
+function ballStyle(n,st,s){
+ if(st==='color')return `background:${BC(n)};color:#fff;font-size:${s*.42}px`;
+ if(st==='light')return `background:${LIGHT(n)};color:rgba(25,31,40,.38);font-size:${s*.42}px`;
+ return `background:#fff;color:${BC(n)==='#AAAAAA'?'#8A9096':BC(n)};font-size:${s*.44}px;box-shadow:inset 0 0 0 1px #E3E6E9`;
+}
+const grid=document.getElementById('grid');
+OPTS.forEach((o,k)=>{
+ const pts=o.lay==='pile'?pile(o.size):spread(o.size);
+ const balls=order.map((n,i)=>{const [x,y]=pts[i]||[R,R];return `<div class="b" data-n="${n}" style="width:${o.size}px;height:${o.size}px;left:${x-o.size/2}px;top:${y-o.size/2}px;${ballStyle(n,o.style,o.size)}">${n}</div>`}).join('');
+ const d=document.createElement('div');d.className='ver';
+ d.innerHTML=`<div class="vh">${o.t}${o.rec?'<em>추천</em>':''}<span>${o.d}</span></div><div class="phone">
+  <div class="status"><span>9:41</span><span>▮▮ ▮</span></div>
+  <div class="bar"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><b>행운 추첨</b></div>
+  <div class="machine"><div class="drum" id="d${k}"><div class="shine"></div>${balls}</div><div class="chute"></div><div class="stand"></div>
+  <div class="out" id="o${k}"></div></div>
+  <div class="form"><div class="lab">키워드</div><div class="field">가족 이름, 생일, 좋아하는 말</div>
+  <div class="opt"><span>조건</span><b>설정 안 함 ›</b></div></div>
+  <div class="bottom"><div class="cta">추첨 시작</div></div></div>`;
+ grid.appendChild(d);
+});
+
+const PICK=[3,14,26,31,38,42];
+let running=false;
+document.getElementById('play').onclick=()=>{
+ if(running)return;running=true;
+ OPTS.forEach((o,k)=>{
+  const drum=document.getElementById('d'+k), out=document.getElementById('o'+k);
+  out.innerHTML='';
+  drum.querySelectorAll('.b').forEach(b=>{b.style.display='';});
+  let t=0;const shake=setInterval(()=>{drum.querySelectorAll('.b').forEach(b=>{const lift=o.lay==='pile'?-(40+Math.random()*90):0;b.style.transform=`translate(${(Math.random()-.5)*40}px,${lift+(Math.random()-.5)*40}px)`});t++;},180);
+  PICK.forEach((n,i)=>setTimeout(()=>{
+    const b=drum.querySelector(`.b[data-n="${n}"]`);if(b)b.style.display='none';
+    out.insertAdjacentHTML('beforeend',`<div class="b" style="width:34px;height:34px;background:${BC(n)};color:#fff;font-size:14px">${n}</div>`);
+    if(i===PICK.length-1){clearInterval(shake);drum.querySelectorAll('.b').forEach(b=>b.style.transform='');running=false;}
+  },700+i*380));
+ });
+};
+</script>
+</body>
+</html>

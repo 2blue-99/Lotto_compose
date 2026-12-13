@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>추첨기 움직임 — v1</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  :root{--p:#1E9E62;--text:#191F28;--t2:#4E5968;--sub:#6B7684;--line:#EEF0F2;--grey:#F4F5F7}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Pretendard,system-ui,sans-serif;background:#E3E5E8;color:var(--text);padding:28px 28px 70px;-webkit-font-smoothing:antialiased;letter-spacing:-.2px}
+  h1{font-size:22px;font-weight:700;margin-bottom:6px}
+  .wrap{display:flex;gap:40px;align-items:flex-start;flex-wrap:wrap}
+  .notes{max-width:460px;font-size:14.5px;line-height:1.8;color:var(--t2)}
+  .notes h2{font-size:17px;color:var(--text);margin:18px 0 6px}
+  .notes b{color:var(--text)}
+  .phone{width:360px;height:760px;background:#fff;border-radius:34px;border:8px solid #101213;overflow:hidden;position:relative;display:flex;flex-direction:column;user-select:none}
+  .status{height:30px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:0 24px;font-size:13px;font-weight:600}
+  .bar{height:50px;display:flex;align-items:center;padding-left:6px}
+  .bar svg{width:24px;height:24px;stroke:var(--text);stroke-width:1.8;fill:none;margin:0 9px}
+  .bar b{font-size:18px}
+  .machine{display:flex;flex-direction:column;align-items:center}
+  canvas{width:220px;height:220px;cursor:pointer;touch-action:none}
+  .chute{width:44px;height:20px;background:#DCE5DF;border-radius:0 0 8px 8px;margin-top:0}
+  .stand{width:120px;height:10px;background:#DCE5DF;border-radius:5px;margin-top:6px}
+  .kw{text-align:center;font-size:16px;color:var(--t2);margin:14px 0 10px;height:22px;display:none}
+  .kw b{color:var(--text)}
+  .field{margin:14px 20px 12px;background:var(--grey);border-radius:12px;height:56px;display:flex;align-items:center;padding:0 16px;font-size:18px}
+  .board{margin:0 20px;background:#FCFCFA;border:1px solid #E8E8E1;border-radius:3px;padding:2px 14px;position:relative}
+  .board::before,.board::after{content:'';position:absolute;left:-1px;right:-1px;height:5px;background:radial-gradient(circle at 5px 0,#fff 3px,transparent 3.4px) repeat-x;background-size:10px 5px}
+  .board::before{top:-1px}.board::after{bottom:-1px;transform:rotate(180deg)}
+  .line{display:flex;align-items:center;gap:10px;padding:5px 0;border-bottom:1px dashed #DEDED7}
+  .line:last-child{border-bottom:none}
+  .line > i{font-style:normal;font-weight:700;color:#9AA0A6;width:14px;font-size:15px}
+  .slots{display:flex;gap:5px}
+  .slot{width:28px;height:28px;border-radius:50%;border:1.5px dashed #CDD2D7;display:flex;align-items:center;justify-content:center}
+  .ball{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;font-size:12px;font-variant-numeric:tabular-nums}
+  .slot .ball{margin:-1.5px;animation:pop .28s ease-out}
+  @keyframes pop{from{transform:scale(.4)}70%{transform:scale(1.12)}to{transform:scale(1)}}
+  .fly{position:absolute;z-index:20;transition:left .32s cubic-bezier(.3,.7,.3,1),top .32s cubic-bezier(.3,.7,.3,1)}
+  .bottom{position:absolute;left:0;right:0;bottom:0;padding:12px 20px 18px;background:#fff}
+  .cta{height:62px;border-radius:14px;background:var(--p);color:#fff;display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:700;cursor:pointer}
+  .cta.sub{background:var(--grey);color:var(--t2)}
+  .hint{position:absolute;top:96px;left:0;right:0;text-align:center;font-size:13px;color:#9AA0A6;pointer-events:none;transition:opacity .4s}
+</style>
+</head>
+<body>
+<h1>추첨기 움직임 — v1 (직접 눌러 보세요)</h1>
+<div class="wrap">
+<div class="phone" id="phone">
+  <div class="status"><span>9:41</span><span>▮▮ ▮</span></div>
+  <div class="bar"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><b>행운 추첨</b></div>
+  <div class="machine"><canvas id="cv" width="480" height="480"></canvas><div class="chute" id="chute"></div><div class="stand"></div></div>
+  <div class="hint" id="hint">통을 눌러 보세요</div>
+  <div class="field" id="field">부자 되자</div>
+  <div class="kw" id="kw"></div>
+  <div class="board" id="board"></div>
+  <div class="bottom"><div class="cta" id="cta">추첨 시작</div></div>
+</div>
+<div class="notes">
+  <h2>해 볼 것</h2>
+  1. <b>통을 누르기</b> — 누른 곳 근처 공들이 튀어 올랐다가 바닥에 떨어져 통통 튀고 멈춥니다. 여러 번 눌러도 됩니다.<br>
+  2. <b>[추첨 시작]</b> — 바닥에 쌓인 공들이 통통 튀며 섞이고, A 게임은 공이 하나씩 구멍으로 나와 진한 색으로 바뀌어 줄에 들어갑니다. B~E 는 게임마다 짧게 섞고 6개가 한 번에 나옵니다(전체 약 3초).<br>
+  3. <b>[건너뛰기]</b> — 추첨 중에 누르면 남은 게임이 바로 채워집니다.<br>
+  4. 다 끝나면 버튼이 <b>[다시 추첨]</b>으로 바뀝니다.
+  <h2>앱에서는</h2>
+  · 같은 계산(공마다 위치 · 속도, 중력, 벽 · 공끼리 부딪힘)을 Compose 화면에 그대로 옮깁니다. 따로 라이브러리가 필요 없습니다.<br>
+  · 공이 나오는 순간 짧은 진동을 넣을 수 있습니다(설정에서 끌 수 있게).<br>
+  · 뽑히는 번호는 지금처럼 domain 의 추첨 계산이 먼저 정하고, 추첨기는 그 번호를 보여 주기만 합니다. 움직임이 결과를 바꾸지 않습니다.
+  <h2>예시 값</h2>
+  여기서 뽑히는 번호는 화면을 보여 주려고 무작위로 고른 값입니다.
+</div>
+</div>
+
+<script>
+const DARK=n=>n<=10?'#FBC400':n<=20?'#69C8F2':n<=30?'#FF7272':n<=40?'#AAAAAA':'#B0D840';
+const LIGHT=n=>n<=10?'#FDE9A6':n<=20?'#CDEBF8':n<=30?'#FFD3D3':n<=40?'#E2E2E2':'#E3F1B8';
+const cv=document.getElementById('cv'),cx=cv.getContext('2d');cx.scale(2,2);
+const W=240,C=W/2,R=116,r=12.5;
+let balls=[];
+function add(n,x,y,vx=0,vy=0){balls.push({n,x,y,vx,vy})}
+for(let n=1;n<=45;n++){add(n,C+(Math.random()-.5)*150,C+20+Math.random()*80)}
+let mode='idle',swirl=0;
+const G=0.32;
+function step(){
+  for(const b of balls){
+    if(swirl>0&&b.y>C-10&&Math.random()<0.035){b.vy-=4.5+Math.random()*4;b.vx+=(Math.random()-.5)*2.4;}
+    b.vy+=G; b.vx*=0.996; b.vy*=0.996; b.x+=b.vx; b.y+=b.vy;
+    const dx=b.x-C,dy=b.y-C,d=Math.hypot(dx,dy),max=R-r;
+    if(d>max){const nx=dx/d,ny=dy/d;b.x=C+nx*max;b.y=C+ny*max;const vn=b.vx*nx+b.vy*ny;if(vn>0){b.vx-=1.55*vn*nx;b.vy-=1.55*vn*ny;b.vx*=0.97;b.vy*=0.97}}
+  }
+  for(let i=0;i<balls.length;i++)for(let j=i+1;j<balls.length;j++){
+    const a=balls[i],b=balls[j],dx=b.x-a.x,dy=b.y-a.y,d2=dx*dx+dy*dy,m=2*r;
+    if(d2<m*m&&d2>0.0001){const d=Math.sqrt(d2),nx=dx/d,ny=dy/d,ov=(m-d)/2;a.x-=nx*ov;a.y-=ny*ov;b.x+=nx*ov;b.y+=ny*ov;
+      const rv=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;if(rv<0){const im=-(1.45)*rv/2;a.vx-=im*nx;a.vy-=im*ny;b.vx+=im*nx;b.vy+=im*ny}}
+  }
+}
+for(let k=0;k<400;k++)step();
+function draw(){
+  cx.clearRect(0,0,W,W);
+  const g=cx.createRadialGradient(C*0.76,C*0.6,10,C,C,R+2);g.addColorStop(0,'#FFFFFF');g.addColorStop(.62,'#F2F6F4');g.addColorStop(1,'#E7EEEA');
+  cx.beginPath();cx.arc(C,C,R+2,0,Math.PI*2);cx.fillStyle=g;cx.fill();cx.lineWidth=2;cx.strokeStyle='#DCE5DF';cx.stroke();
+  cx.save();cx.beginPath();cx.arc(C,C,R,0,Math.PI*2);cx.clip();
+  for(const b of balls){cx.beginPath();cx.arc(b.x,b.y,r,0,Math.PI*2);cx.fillStyle=LIGHT(b.n);cx.fill();
+    cx.fillStyle='rgba(25,31,40,.38)';cx.font='700 10.5px Pretendard, sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(b.n,b.x,b.y+0.5)}
+  cx.restore();
+  cx.save();cx.translate(C*0.62,C*0.38);cx.rotate(-0.45);cx.beginPath();cx.ellipse(0,0,30,13,0,0,Math.PI*2);cx.fillStyle='rgba(255,255,255,.75)';cx.fill();cx.restore();
+}
+function loop(){for(let s=0;s<2;s++)step();if(swirl>0)swirl--;draw();requestAnimationFrame(loop)}
+loop();
+
+// 누르면 통통
+const hint=document.getElementById('hint');
+cv.addEventListener('pointerdown',e=>{
+  const rc=cv.getBoundingClientRect(),sx=W/rc.width,px=(e.clientX-rc.left)*sx,py=(e.clientY-rc.top)*sx;
+  hint.style.opacity=0;
+  for(const b of balls){const dx=b.x-px,dy=b.y-py,d=Math.hypot(dx,dy);if(d<80){const f=(1-d/80);b.vy-=4+7*f+Math.random()*2;b.vx+=(dx/(d||1))*3*f+(Math.random()-.5)*1.5}}
+});
+
+// 판
+const board=document.getElementById('board');
+board.innerHTML='ABCDE'.split('').map(s=>`<div class="line"><i>${s}</i><div class="slots">${'<div class="slot"></div>'.repeat(6)}</div></div>`).join('');
+const phone=document.getElementById('phone'),chute=document.getElementById('chute'),cta=document.getElementById('cta'),kw=document.getElementById('kw'),field=document.getElementById('field');
+function pickSix(){const s=new Set();while(s.size<6)s.add(1+Math.floor(Math.random()*45));return [...s].sort((a,b)=>a-b)}
+let timers=[],games=[],taken=[];
+function later(f,t){timers.push(setTimeout(f,t))}
+function ballEl(n){return `<div class="ball" style="background:${DARK(n)}">${n}</div>`}
+function takeOut(n){const i=balls.findIndex(b=>b.n===n);if(i>=0){taken.push(balls[i].n);balls.splice(i,1)}}
+function returnAll(){for(const n of taken)add(n,C+(Math.random()-.5)*60,C-70,(Math.random()-.5)*2,1);taken=[]}
+function fly(n,slot,instant){
+  if(instant){slot.innerHTML=ballEl(n);return}
+  const pr=phone.getBoundingClientRect(),cr=chute.getBoundingClientRect(),sr=slot.getBoundingClientRect();
+  const z=pr.width/360;const el=document.createElement('div');el.className='fly';el.innerHTML=ballEl(n);
+  el.style.left=((cr.left+cr.width/2-pr.left)/z-14-8)+"px";el.style.top=((cr.bottom-pr.top)/z-22-8)+'px';phone.appendChild(el);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{el.style.left=((sr.left-pr.left)/z-8)+'px';el.style.top=((sr.top-pr.top)/z-8)+'px'}));
+  setTimeout(()=>{el.remove();slot.innerHTML=ballEl(n)},330);
+}
+function fillAll(){games.forEach((g,i)=>{const sl=board.children[i].querySelectorAll('.slot');g.forEach((n,j)=>{if(!sl[j].firstChild)fly(n,sl[j],true)})})}
+function finish(){timers.forEach(clearTimeout);timers=[];swirl=0;fillAll();returnAll();mode='done';cta.textContent='다시 추첨';cta.className='cta';kw.innerHTML='「<b>부자 되자</b>」로 뽑은 번호'}
+function start(){
+  board.querySelectorAll('.slot').forEach(s=>s.innerHTML='');document.querySelectorAll('.fly').forEach(e=>e.remove());
+  games=[0,1,2,3,4].map(pickSix);mode='run';cta.textContent='건너뛰기';cta.className='cta sub';
+  field.style.display='none';kw.style.display='block';kw.innerHTML='「<b>부자 되자</b>」로 뽑는 중';hint.style.opacity=0;
+  let t=0;
+  // A: 길게 섞고 하나씩
+  later(()=>swirl=55,t);t+=950;
+  games[0].forEach((n,j)=>{later(()=>{takeOut(n);fly(n,board.children[0].querySelectorAll('.slot')[j])},t);t+=190});
+  // B~E: 짧게 섞고 한 번에
+  for(let i=1;i<5;i++){
+    later(()=>{returnAll();swirl=18},t);t+=330;
+    later(()=>{games[i].forEach((n,j)=>{takeOut(n);fly(n,board.children[i].querySelectorAll('.slot')[j])})},t);t+=360;
+  }
+  later(finish,t+200);
+}
+cta.onclick=()=>{if(mode==='run')finish();else start()};
+</script>
+</body>
+</html>

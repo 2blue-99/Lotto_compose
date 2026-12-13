@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>2.0 추첨 기록 — v1</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  :root{--g:#1E9E62;--g-deep:#147A4A;--g-soft:#EAF6EF;--ink:#171C1A;--ink2:#3E4743;--mute:#717B76;--faint:#A9B1AD;--hair:#ECEFED;--paper:#F3F5F4}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Pretendard,system-ui,sans-serif;background:#DCE0DE;color:var(--ink);padding:32px 32px 80px;-webkit-font-smoothing:antialiased;letter-spacing:-.25px}
+  h1{font-size:22px;font-weight:700;margin-bottom:6px}
+  .lead{color:var(--ink2);font-size:14px;line-height:1.75;margin-bottom:30px;max-width:1200px}
+  .grid{display:flex;flex-wrap:wrap;gap:44px 36px}
+  .ver{width:375px}
+  .vh{margin-bottom:14px;font-size:17px;font-weight:700}
+  .vh span{display:block;font-size:13.5px;color:var(--ink2);font-weight:400;margin-top:5px;line-height:1.65;min-height:66px}
+  .phone{width:375px;height:800px;border-radius:40px;border:9px solid #0E100F;overflow:hidden;position:relative;display:flex;flex-direction:column;background:#fff;box-shadow:0 30px 60px -30px rgba(0,0,0,.35);user-select:none}
+  .phone.p{background:var(--paper)}
+  .sb{height:34px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:4px 26px 0;font-size:14px;font-weight:600}
+  .sb svg{height:11px}
+  .bar{height:52px;flex:none;display:flex;align-items:center;padding:0 6px 0 8px}
+  .bar b{font-size:19px;letter-spacing:-.5px;flex:1}
+  .ic{width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center}
+  .ic svg{width:23px;height:23px;stroke:var(--ink);stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .num{font-variant-numeric:tabular-nums}
+  .ball{border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;font-variant-numeric:tabular-nums;letter-spacing:-.5px;text-shadow:0 1px 1px rgba(0,0,0,.14);
+    background-image:radial-gradient(circle at 33% 27%,rgba(255,255,255,.6) 0,rgba(255,255,255,.12) 26%,rgba(255,255,255,0) 44%);box-shadow:inset 0 -3px 4px rgba(0,0,0,.10)}
+  .fx{box-shadow:inset 0 -3px 4px rgba(0,0,0,.10),0 0 0 2px #fff,0 0 0 3.5px var(--g)}
+  .scr{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none;padding-bottom:110px}
+  .machine{display:flex;flex-direction:column;align-items:center}
+  .chute{width:40px;height:16px;background:#D6E1DA;border-radius:0 0 8px 8px}
+  .stand{width:110px;height:9px;background:#D6E1DA;border-radius:5px;margin-top:6px}
+  .kw{text-align:center;font-size:16.5px;color:var(--ink2);margin:16px 0 12px}
+  .kw b{color:var(--ink)}
+  /* 결과 용지 */
+  .slip{margin:0 14px;background:#FDFDFB;border:1px solid #E8E8E1;border-radius:4px;position:relative;padding:4px 0}
+  .slip::before{content:'';position:absolute;left:-1px;right:-1px;top:-1px;height:6px;background:radial-gradient(circle at 5px 0,var(--bgc,#fff) 3.2px,transparent 3.6px) repeat-x;background-size:10px 6px}
+  .row{padding:11px 12px 10px 14px;border-bottom:1px dashed #DEDED7;cursor:pointer}
+  .row:last-child{border-bottom:none}
+  .rt{display:flex;align-items:center;gap:8px}
+  .rt > i{font-style:normal;font-weight:700;color:#A3AAA6;font-size:16px;width:16px}
+  .bs .ball{width:36px!important;height:36px!important;font-size:15px!important}
+  .bs{display:flex;gap:5px;flex:1}
+  .cb{width:26px;height:26px;border-radius:50%;border:2px solid #D3D9D6;display:flex;align-items:center;justify-content:center;flex:none;cursor:pointer}
+  .cb.on{background:var(--g);border-color:var(--g)}
+  .ix{font-size:15.5px;color:var(--mute);margin:8px 0 0 24px;display:flex;align-items:center;gap:4px}
+  .ix b{color:var(--ink2);font-weight:600}
+  .ix .ch{margin-left:auto;display:flex;align-items:center;color:var(--faint)}
+  .ix .ch svg{width:18px;height:18px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+  .row.open .ix .ch svg{transform:rotate(180deg)}
+  .row.off .bs,.row.off .ix{opacity:.4}
+  .more{display:none;margin:12px 0 2px 22px}
+  .row.open .more{display:block}
+  .tiles{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .tile{background:var(--paper);border-radius:12px;padding:10px 12px}
+  .tile span{font-size:14px;color:var(--mute);display:block}
+  .tile b{font-size:21px;letter-spacing:-.4px;display:block;margin:2px 0 1px}
+  .tile small{font-size:13.5px;color:var(--g-deep);font-weight:600}
+  .lst{margin-top:8px}
+  .lst div{display:flex;justify-content:space-between;align-items:center;padding:10px 2px;border-top:1px solid var(--hair);font-size:16px;color:var(--mute)}
+  .lst div b{color:var(--ink);font-weight:600}
+  .zone{display:flex;gap:3px;align-items:flex-end;height:22px}
+  .zone i{width:14px;border-radius:2px}
+  .bottom{position:absolute;left:0;right:0;bottom:0;padding:12px 16px 22px;background:#fff;box-shadow:0 -10px 30px -14px rgba(0,0,0,.18);border-radius:24px 24px 0 0;z-index:5}
+  .btns{display:flex;gap:10px}
+  .cta{flex:1;height:62px;border-radius:18px;background:var(--g);color:#fff;display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:700;cursor:pointer}
+  .cta.sub{flex:none;width:118px;background:var(--paper);color:var(--ink2)}
+  .cta.done{background:var(--g-soft);color:var(--g-deep)}
+  .dr{display:flex;flex-wrap:wrap;gap:6px 5px;margin:0 -4px 12px}
+  .dr i{font-style:normal;height:34px;padding:0 12px;border-radius:17px;background:var(--g-soft);color:var(--g-deep);font-size:14px;font-weight:600;display:inline-flex;align-items:center}
+  .toast{position:absolute;left:50%;transform:translateX(-50%);bottom:110px;background:rgba(23,28,26,.92);color:#fff;font-size:15px;padding:12px 18px;border-radius:12px;white-space:nowrap;z-index:6;display:flex;align-items:center;gap:8px}
+  .box{background:#fff;border-radius:20px;margin:6px 14px 12px;padding:16px 16px 12px}
+  .bh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+  .bh b{font-size:17px}
+  .bh span{font-size:13.5px;color:var(--mute)}
+  .bars{display:flex;align-items:flex-end;gap:2px;height:96px}
+  .bars i{flex:1;border-radius:3px 3px 1px 1px}
+  .axis{display:flex;gap:2px;border-top:1px solid #E3E8E5;padding-top:4px}
+  .axis span{flex:1;font-size:11px;color:var(--faint);text-align:center;white-space:nowrap}
+  .sec{display:flex;justify-content:space-between;align-items:baseline;margin:6px 22px 12px}
+  .sec b{font-size:17.5px}
+  .sec span{font-size:14px;color:var(--mute)}
+  .hb{height:52px;flex:none;display:flex;align-items:center;padding:0 10px 0 22px;background:#EBF6F0}
+  .brand{flex:1;display:flex;align-items:center;gap:7px;font-size:18px;font-weight:800;letter-spacing:-.6px}
+  .phone .sb{background:#EBF6F0}
+  .ministrip{flex:none;height:56px;background:#EBF6F0;display:flex;align-items:center;padding:0 22px;box-shadow:0 8px 14px -12px rgba(20,90,55,.5)}
+  .hs{background:#FDFDFB;border-radius:4px;position:relative;padding:12px 16px 10px;border:1px solid #ECECE6;margin-bottom:10px;cursor:pointer}
+  .hs::before{content:'';position:absolute;left:-1px;right:-1px;top:-1px;height:6px;background:radial-gradient(circle at 5px 0,#fff 3.2px,transparent 3.6px) repeat-x;background-size:10px 6px}
+  .hs .h{display:flex;justify-content:space-between;align-items:baseline;font-size:13.5px;color:var(--mute);padding-bottom:8px;border-bottom:1px dashed #DCDCD5;margin-bottom:6px}
+  .hs .h b{font-size:15px;color:var(--ink);font-weight:600}
+  .hs .r{display:flex;gap:12px;font-family:ui-monospace,Consolas,monospace;font-size:16px;letter-spacing:.7px;padding:2px 0;color:#2A302D}
+  .hs .r i{font-style:normal;color:#A3AAA6}
+  .hs .more{font-size:13.5px;color:var(--mute);padding-top:3px}
+  .hs.open{box-shadow:0 0 0 2px var(--g)}
+  .acts{display:flex;gap:6px;margin-top:10px}
+  .acts span{flex:1;height:44px;border-radius:12px;background:var(--paper);display:flex;align-items:center;justify-content:center;font-size:15.5px;font-weight:600;color:var(--ink2)}
+  .acts .del{color:#D64545}
+  .dh{padding:6px 22px 18px}
+  .tag{display:inline-flex;height:26px;padding:0 9px;border-radius:7px;font-size:13.5px;font-weight:700;align-items:center;background:var(--paper);color:var(--ink2)}
+  .tag.l{background:var(--g-soft);color:var(--g-deep)}
+  .dt{font-size:22px;font-weight:800;letter-spacing:-.7px;margin:10px 0 6px}
+  .dd{font-size:14.5px;color:var(--mute);margin-top:4px}
+  .chips{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0 6px}
+  .chips i{font-style:normal;height:30px;padding:0 10px;border-radius:15px;background:var(--g-soft);color:var(--g-deep);font-size:14px;font-weight:600;display:inline-flex;align-items:center}
+  .cta.del{background:var(--paper);color:#D64545;gap:6px;flex:1}
+  .dlg{position:absolute;inset:0;background:rgba(10,20,15,.45);z-index:20;display:flex;align-items:center;justify-content:center;padding:0 26px}
+  .dbox{background:#fff;border-radius:22px;padding:26px 22px 18px;width:100%}
+  .dbox b{font-size:20px;letter-spacing:-.5px;display:block}
+  .dbox p{font-size:16px;color:var(--mute);margin:8px 0 22px}
+  .dbt{display:flex;gap:8px}
+  .dbt span{flex:1;height:56px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:17.5px;font-weight:700;cursor:pointer}
+  .dbt .no{background:var(--paper);color:var(--ink2)}
+  .dbt .yes{background:#E5484D;color:#fff}
+  .go{flex:1;height:56px;border-radius:16px;background:#fff;box-shadow:inset 0 0 0 1px #E3E7E5;display:flex;align-items:center;justify-content:center;font-size:16.5px;font-weight:700}
+  .hs.empty{cursor:default}
+</style>
+</head>
+<body>
+<h1>2.0 추첨 기록 — v1 (눌러 보세요)</h1>
+<p class="lead">홈에 이미 추첨 기록 목록이 있으므로, 따로 「기록 목록 화면」은 만들지 않습니다. 홈에서 기록 하나를 누르면 <b>그 기록 화면</b>이 열립니다(①을 눌러 보세요). 기록 화면은 결과 화면과 같은 용지를 쓰고, 줄을 누르면 지표 9개가 펼쳐집니다. 지우기는 확인 창을 거칩니다. ⑥은 기록 화면 없이 홈에서 바로 펼치는 다른 방법입니다. 번호 · 날짜는 예시 값입니다.</p>
+<div class="grid" id="grid"></div>
+
+<script>
+const BC=n=>n<=10?'#F7B500':n<=20?'#4FB6E8':n<=30?'#F7615E':n<=40?'#A3A8AD':'#9ECB2E';
+const LIGHT=n=>n<=10?'#FDE9A6':n<=20?'#CDEBF8':n<=30?'#FFD3D3':n<=40?'#E2E2E2':'#E3F1B8';
+const B=(n,s,f,c='')=>`<div class="ball ${c}" style="width:${s}px;height:${s}px;font-size:${f}px;background-color:${BC(n)}">${n}</div>`;
+const SB=`<div class="sb"><span class="num">9:41</span><svg viewBox="0 0 64 11"><rect x="0" y="6" width="3" height="5" rx="1" fill="#171C1A"/><rect x="5" y="4" width="3" height="7" rx="1" fill="#171C1A"/><rect x="10" y="2" width="3" height="9" rx="1" fill="#171C1A"/><rect x="15" y="0" width="3" height="11" rx="1" fill="#171C1A"/><rect x="38" y="0.5" width="22" height="10" rx="3" fill="none" stroke="#171C1A"/><rect x="40" y="2.5" width="16" height="6" rx="1.5" fill="#171C1A"/><rect x="61" y="3.5" width="2" height="4" rx="1" fill="#171C1A"/></svg></div>`;
+const I={back:'<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',
+ copy:'<svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>',
+ share:'<svg viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4"/><path d="M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>'};
+const CK='<svg width="13" height="13" viewBox="0 0 12 12"><path d="M2.5 6.2l2.3 2.3 4.7-5" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const CH='<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>';
+const BAR=t=>`<div class="bar"><span class="ic">${I.back}</span><b>${t}</b><span class="ic">${I.copy}</span><span class="ic">${I.share}</span></div>`;
+
+/* 지표(목업용 계산 — 앱에서는 domain) */
+const LAST=[3,14,26,31,38,42];
+const odd=g=>g.filter(n=>n%2).length,high=g=>g.filter(n=>n>=23).length,sum=g=>g.reduce((a,b)=>a+b,0);
+const ac=g=>{const s=new Set();for(let i=0;i<6;i++)for(let j=i+1;j<6;j++)s.add(g[j]-g[i]);return s.size-5};
+const tail=g=>g.reduce((a,n)=>a+n%10,0);
+const cons=g=>g.slice(1).filter((n,i)=>n-g[i]===1).length;
+const zone=g=>[0,0,0,0,0].map((_,z)=>g.filter(n=>Math.min(4,Math.floor((n-1)/10))===z).length);
+const OEP={'0:6':'1%','1:5':'8%','2:4':'24%','3:3':'33%','4:2':'25%','5:1':'8%','6:0':'1%'};
+const sumP=s=>s<=100?['~100','11%']:s<=140?['101~140','41%']:s<=180?['141~180','38%']:['181~','10%'];
+const acP=a=>a>=7?'73%':a>=5?'22%':'5%';
+
+/* 정적 추첨기 */
+function drum(cv,size){const cx=cv.getContext('2d'),W=240,C=W/2,R=116,r=12.5;cv.width=size*2;cv.height=size*2;cv.style.width=size+'px';cv.style.height=size+'px';cx.scale(size*2/W,size*2/W);
+  const bs=[];for(let n=1;n<=45;n++)bs.push({n,x:C+(Math.random()-.5)*150,y:C+20+Math.random()*80,vx:0,vy:0});
+  for(let k=0;k<500;k++){for(const b of bs){b.vy+=.32;b.x+=b.vx;b.y+=b.vy;b.vx*=.99;b.vy*=.99;const dx=b.x-C,dy=b.y-C,q=Math.hypot(dx,dy),mx=R-r;if(q>mx){const nx=dx/q,ny=dy/q;b.x=C+nx*mx;b.y=C+ny*mx;const vn=b.vx*nx+b.vy*ny;if(vn>0){b.vx-=1.5*vn*nx;b.vy-=1.5*vn*ny}}}
+    for(let i=0;i<45;i++)for(let j=i+1;j<45;j++){const a=bs[i],b=bs[j],dx=b.x-a.x,dy=b.y-a.y,d2=dx*dx+dy*dy;if(d2<625&&d2>1e-4){const q=Math.sqrt(d2),nx=dx/q,ny=dy/q,ov=(25-q)/2;a.x-=nx*ov;a.y-=ny*ov;b.x+=nx*ov;b.y+=ny*ov;const rv=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;if(rv<0){const im=-rv/2;a.vx-=im*nx;a.vy-=im*ny;b.vx+=im*nx;b.vy+=im*ny}}}}
+  const g=cx.createRadialGradient(C*.76,C*.6,10,C,C,R+2);g.addColorStop(0,'#fff');g.addColorStop(.62,'#F4F8F6');g.addColorStop(1,'#E9EFEC');cx.beginPath();cx.arc(C,C,R+2,0,Math.PI*2);cx.fillStyle=g;cx.fill();cx.lineWidth=2;cx.strokeStyle='#D6E1DA';cx.stroke();
+  for(const b of bs){cx.beginPath();cx.arc(b.x,b.y,r,0,Math.PI*2);cx.fillStyle=LIGHT(b.n);cx.fill();cx.fillStyle='rgba(25,31,40,.38)';cx.font='700 10.5px Pretendard, sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(b.n,b.x,b.y+.5)}
+  cx.save();cx.translate(C*.62,C*.38);cx.rotate(-.45);cx.beginPath();cx.ellipse(0,0,30,13,0,0,Math.PI*2);cx.fillStyle='rgba(255,255,255,.75)';cx.fill();cx.restore();}
+
+function rowHTML(g,i,open,off,fix=[]){
+  const oe=`${odd(g)}:${6-odd(g)}`,hl=`${high(g)}:${6-high(g)}`,S=sum(g),A=ac(g),z=zone(g),sp=sumP(S),ov=g.filter(n=>LAST.includes(n)).length;
+  return `<div class="row ${open?'open':''} ${off?'off':''}" data-i="${i}">
+   <div class="rt"><i>${'ABCDE'[i]}</i><div class="bs">${g.map(n=>B(n,32,13.5,fix.includes(n)?'fx':'')).join('')}</div></div>
+   <div class="ix num">총합 <b>${S}</b> · 홀짝 <b>${oe}</b> · 고저 <b>${hl}</b><span class="ch">${CH}</span></div>
+   <div class="more">
+    <div class="tiles">
+     <div class="tile"><span>총합</span><b class="num">${S}</b><small>역대 1등 ${sp[1]}가 ${sp[0]}</small></div>
+     <div class="tile"><span>홀 : 짝</span><b class="num">${oe}</b><small>역대 1등 중 ${OEP[oe]}</small></div>
+     <div class="tile"><span>고 : 저</span><b class="num">${hl}</b><small>역대 1등 중 ${OEP[hl]}</small></div>
+     <div class="tile"><span>번호 퍼짐 (AC값)</span><b class="num">${A}</b><small>역대 1등 중 ${acP(A)}</small></div></div>
+    <div class="lst">
+     <div><span>끝수합</span><b class="num">${tail(g)}</b></div>
+     <div><span>연속 번호</span><b>${cons(g)?cons(g)+'쌍':'없음'}</b></div>
+     <div><span>번호대별 개수</span><span class="zone">${z.map((c,k)=>`<i style="height:${4+c*6}px;background:${BC(k*10+1)}"></i>`).join('')}<b class="num" style="margin-left:6px">${z.join(' · ')}</b></span></div>
+     <div><span>지난 회차(1254회)와 겹침</span><b class="num">${ov}개</b></div>
+     <div><span>역대 1등과 같은 번호</span><b>없음</b></div></div>
+   </div></div>`}
+
+
+const GL=[[3,11,19,24,32,40],[5,12,17,28,36,44],[1,9,15,22,30,41],[7,13,26,27,35,43],[2,18,21,33,38,45]];
+const GG=[[7,12,23,34,37,41],[7,9,20,29,34,44],[3,7,18,25,34,40],[7,15,16,31,34,42],[1,7,22,27,34,39]];
+const I2={trash:'<svg viewBox="0 0 24 24" style="width:20px;height:20px;stroke:currentColor;stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>',
+ set:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
+ qr:'<svg viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16"/></svg>'};
+const MARK=`<svg width="22" height="22" viewBox="0 0 22 22"><circle cx="11" cy="11" r="10" fill="#1E9E62"/><circle cx="11" cy="11" r="5.2" fill="#fff"/></svg>`;
+const p2=n=>String(n).padStart(2,'0');
+const homeSlip=(t,d,gs,i,open)=>`<div class="hs ${open?'open':''}" data-i="${i}"><div class="h"><b>${t}</b><span class="num">${d}</span></div>
+ ${(open?gs:gs.slice(0,2)).map((g,k)=>`<div class="r"><i>${'ABCDE'[k]}</i>${g.map(p2).join(' ')}</div>`).join('')}${open?`<div class="acts"><span>복사</span><span>공유</span><span class="del">삭제</span></div>`:`<div class="more">외 3게임</div>`}</div>`;
+const RECS=[['행운 · 부자 되자','12.14',GL],['고수 · 넣을 7, 34','12.10',GG],['행운 · 우리 가족','12.06',GL.slice().reverse()],['고수 · 홀짝 3:3','12.01',GG.slice().reverse()]];
+const mini=`<div class="ministrip"><span class="num" style="font-size:18px;font-weight:800;margin-right:10px">1254회</span>${[3,14,26,31,38,42].map(n=>B(n,26,11.5)).join('<span style="width:3px"></span>')}<span style="color:#A9B1AD;margin:0 4px">+</span>${B(17,26,11.5)}</div>`;
+const homeHTML=(open)=>`${SB}<div class="hb"><div class="brand">${MARK}행운로또</div><span class="ic">${I2.qr}</span><span class="ic">${I2.set}</span></div>${mini}
+ <div class="scr" style="padding:18px 16px 30px"><div style="font-size:18px;font-weight:700;margin:0 6px 12px">추첨 기록</div><div class="hl">${RECS.map((r,i)=>homeSlip(r[0],r[1],r[2],i,open===i)).join('')}</div></div>`;
+
+function detail(ph,kind){
+  const gs=kind==='g'?GG:GL,fix=kind==='g'?[7,34]:[];
+  ph.innerHTML=`${SB}${BAR('추첨 기록')}<div class="scr">
+   <div class="dh"><span class="tag ${kind}">${kind==='g'?'고수 추첨':'행운 추첨'}</span>
+    ${kind==='g'?`<div class="dt">조건 4개로 뽑은 번호</div><div class="chips"><i>넣을 7, 34</i><i>홀짝 3:3</i><i>총합 101~140</i><i>연속 없음</i></div>`:`<div class="dt">「부자 되자」로 뽑은 번호</div>`}
+    <div class="dd num">2026년 12월 ${kind==='g'?'10':'14'}일 오후 ${kind==='g'?'8:05':'2:32'} 저장</div></div>
+   <div class="slip"></div></div>
+   <div class="bottom" style="padding-top:12px"><div class="btns"><div class="cta del">${I2.trash}기록 삭제</div></div></div>`;
+  const st={open:-1},slip=ph.querySelector('.slip');
+  const render=()=>{slip.innerHTML=gs.map((g,i)=>rowHTML(g,i,st.open===i,false,fix)).join('');
+    slip.querySelectorAll('.row').forEach(r=>r.onclick=()=>{const i=+r.dataset.i;st.open=st.open===i?-1:i;render()})};
+  render();
+  ph.querySelector('.cta.del').onclick=()=>confirmDel(ph);
+  return ph;
+}
+function confirmDel(ph){const d=document.createElement('div');d.className='dlg';d.innerHTML=`<div class="dbox"><b>이 기록을 지울까요?</b><p>지운 기록은 되돌릴 수 없습니다.</p><div class="dbt"><span class="no">취소</span><span class="yes">지우기</span></div></div>`;
+  ph.appendChild(d);d.querySelector('.no').onclick=()=>d.remove();d.querySelector('.yes').onclick=()=>d.remove();}
+
+const V=[
+ {t:'① 홈 — 추첨 기록을 누르기 전',d:'홈을 위로 올린 모습입니다(확정한 홈). 기록 하나를 누르면 그 기록 화면으로 넘어갑니다. 홈에서는 기록마다 두 게임만 보이고 「외 3게임」.',f:ph=>{ph.innerHTML=homeHTML(-1);ph.querySelectorAll('.hs').forEach(h=>h.onclick=()=>detail(ph,h.dataset.i%2?'g':'l'))}},
+ {t:'② 행운 추첨 기록',d:'맨 위에 「행운 추첨」 표시 · 키워드 · 저장한 날짜와 시각. 그 아래 결과 화면과 같은 용지(큰 공 + 총합 · 홀짝 · 고저)이고, 줄을 누르면 지표 9개가 펼쳐집니다. 복사 · 공유는 오른쪽 위, 지우기는 맨 아래.',f:ph=>detail(ph,'l')},
+ {t:'③ 고수 추첨 기록',d:'고수 추첨은 그때 쓴 조건이 칩으로 남습니다. 넣은 번호(7 · 34)는 공에 초록 테두리.',f:ph=>detail(ph,'g')},
+ {t:'④ [기록 삭제]를 눌렀을 때',d:'바로 지우지 않고 확인 창을 띄웁니다(1.2는 확인 없이 바로 지웠음). [지우기]를 누르면 지우고 홈으로 돌아갑니다.',f:ph=>{detail(ph,'l');confirmDel(ph)}},
+ {t:'⑤ 기록이 하나도 없을 때 (홈)',d:'추첨 기록 자리에 빈 용지 한 장과 「아직 저장한 번호가 없습니다」. 바로 아래 행운 추첨 · 고수 추첨으로 가는 버튼을 둡니다.',f:ph=>{ph.innerHTML=`${SB}<div class="hb"><div class="brand">${MARK}행운로또</div><span class="ic">${I2.qr}</span><span class="ic">${I2.set}</span></div>${mini}
+   <div class="scr" style="padding:18px 16px 30px"><div style="font-size:18px;font-weight:700;margin:0 6px 12px">추첨 기록</div>
+   <div class="hs empty"><div style="text-align:center;padding:26px 0 22px;font-size:16.5px;color:var(--mute)">아직 저장한 번호가 없습니다</div></div>
+   <div style="display:flex;gap:8px;margin-top:12px"><div class="go">행운 추첨</div><div class="go">고수 추첨</div></div></div>`}},
+ {t:'⑥ 다른 방법 — 홈에서 바로 펼치기',d:'기록 화면으로 넘어가지 않고, 누른 기록이 그 자리에서 다섯 게임으로 펼쳐지고 [복사] [공유] [삭제]가 나옵니다. 지표 9개는 여기서 보지 않습니다.',f:ph=>{ph.innerHTML=homeHTML(0);ph.querySelectorAll('.hs').forEach(h=>h.onclick=()=>{ph.innerHTML=homeHTML(+h.dataset.i)})}}];
+const grid=document.getElementById('grid');
+V.forEach(v=>{const el=document.createElement('div');el.className='ver';el.innerHTML=`<div class="vh">${v.t}<span>${v.d}</span></div><div class="phone ${v.cls||''}">${v.html}</div>`;grid.appendChild(el);v.f(el.querySelector('.phone'))});
+</script>
+</body>
+</html>

@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>2.0 설정 — 확정</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  :root{--g:#1E9E62;--g-deep:#147A4A;--g-soft:#EAF6EF;--ink:#171C1A;--ink2:#3E4743;--mute:#717B76;--faint:#A9B1AD;--hair:#ECEFED;--paper:#F3F5F4}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Pretendard,system-ui,sans-serif;background:#DCE0DE;color:var(--ink);padding:32px 32px 80px;-webkit-font-smoothing:antialiased;letter-spacing:-.25px}
+  h1{font-size:22px;font-weight:700;margin-bottom:6px}
+  .lead{color:var(--ink2);font-size:14px;line-height:1.75;margin-bottom:30px;max-width:1200px}
+  .grid{display:flex;flex-wrap:wrap;gap:44px 36px}
+  .ver{width:375px}
+  .vh{margin-bottom:14px;font-size:17px;font-weight:700}
+  .vh span{display:block;font-size:13.5px;color:var(--ink2);font-weight:400;margin-top:5px;line-height:1.65;min-height:66px}
+  .phone{width:375px;height:800px;border-radius:40px;border:9px solid #0E100F;overflow:hidden;position:relative;display:flex;flex-direction:column;background:#fff;box-shadow:0 30px 60px -30px rgba(0,0,0,.35);user-select:none}
+  .phone.p{background:var(--paper)}
+  .sb{height:34px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:4px 26px 0;font-size:14px;font-weight:600}
+  .sb svg{height:11px}
+  .bar{height:52px;flex:none;display:flex;align-items:center;padding:0 6px 0 8px}
+  .bar b{font-size:19px;letter-spacing:-.5px;flex:1}
+  .ic{width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center}
+  .ic svg{width:23px;height:23px;stroke:var(--ink);stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .num{font-variant-numeric:tabular-nums}
+  .ball{border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;font-variant-numeric:tabular-nums;letter-spacing:-.5px;text-shadow:0 1px 1px rgba(0,0,0,.14);
+    background-image:radial-gradient(circle at 33% 27%,rgba(255,255,255,.6) 0,rgba(255,255,255,.12) 26%,rgba(255,255,255,0) 44%);box-shadow:inset 0 -3px 4px rgba(0,0,0,.10)}
+  .fx{box-shadow:inset 0 -3px 4px rgba(0,0,0,.10),0 0 0 2px #fff,0 0 0 3.5px var(--g)}
+  .scr{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none;padding-bottom:110px}
+  .machine{display:flex;flex-direction:column;align-items:center}
+  .chute{width:40px;height:16px;background:#D6E1DA;border-radius:0 0 8px 8px}
+  .stand{width:110px;height:9px;background:#D6E1DA;border-radius:5px;margin-top:6px}
+  .kw{text-align:center;font-size:16.5px;color:var(--ink2);margin:16px 0 12px}
+  .kw b{color:var(--ink)}
+  /* 결과 용지 */
+  .slip{margin:0 14px;background:#FDFDFB;border:1px solid #E8E8E1;border-radius:4px;position:relative;padding:4px 0}
+  .slip::before{content:'';position:absolute;left:-1px;right:-1px;top:-1px;height:6px;background:radial-gradient(circle at 5px 0,var(--bgc,#fff) 3.2px,transparent 3.6px) repeat-x;background-size:10px 6px}
+  .row{padding:11px 12px 10px 14px;border-bottom:1px dashed #DEDED7;cursor:pointer}
+  .row:last-child{border-bottom:none}
+  .rt{display:flex;align-items:center;gap:8px}
+  .rt > i{font-style:normal;font-weight:700;color:#A3AAA6;font-size:16px;width:16px}
+  .bs .ball{width:36px!important;height:36px!important;font-size:15px!important}
+  .bs{display:flex;gap:5px;flex:1}
+  .cb{width:26px;height:26px;border-radius:50%;border:2px solid #D3D9D6;display:flex;align-items:center;justify-content:center;flex:none;cursor:pointer}
+  .cb.on{background:var(--g);border-color:var(--g)}
+  .ix{font-size:15.5px;color:var(--mute);margin:8px 0 0 24px;display:flex;align-items:center;gap:4px}
+  .ix b{color:var(--ink2);font-weight:600}
+  .ix .ch{margin-left:auto;display:flex;align-items:center;color:var(--faint)}
+  .ix .ch svg{width:18px;height:18px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+  .row.open .ix .ch svg{transform:rotate(180deg)}
+  .row.off .bs,.row.off .ix{opacity:.4}
+  .more{display:none;margin:12px 0 2px 22px}
+  .row.open .more{display:block}
+  .tiles{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .tile{background:var(--paper);border-radius:12px;padding:10px 12px}
+  .tile span{font-size:14px;color:var(--mute);display:block}
+  .tile b{font-size:21px;letter-spacing:-.4px;display:block;margin:2px 0 1px}
+  .tile small{font-size:13.5px;color:var(--g-deep);font-weight:600}
+  .lst{margin-top:8px}
+  .lst div{display:flex;justify-content:space-between;align-items:center;padding:10px 2px;border-top:1px solid var(--hair);font-size:16px;color:var(--mute)}
+  .lst div b{color:var(--ink);font-weight:600}
+  .zone{display:flex;gap:3px;align-items:flex-end;height:22px}
+  .zone i{width:14px;border-radius:2px}
+  .bottom{position:absolute;left:0;right:0;bottom:0;padding:12px 16px 22px;background:#fff;box-shadow:0 -10px 30px -14px rgba(0,0,0,.18);border-radius:24px 24px 0 0;z-index:5}
+  .btns{display:flex;gap:10px}
+  .cta{flex:1;height:62px;border-radius:18px;background:var(--g);color:#fff;display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:700;cursor:pointer}
+  .cta.sub{flex:none;width:118px;background:var(--paper);color:var(--ink2)}
+  .cta.done{background:var(--g-soft);color:var(--g-deep)}
+  .dr{display:flex;flex-wrap:wrap;gap:6px 5px;margin:0 -4px 12px}
+  .dr i{font-style:normal;height:34px;padding:0 12px;border-radius:17px;background:var(--g-soft);color:var(--g-deep);font-size:14px;font-weight:600;display:inline-flex;align-items:center}
+  .toast{position:absolute;left:50%;transform:translateX(-50%);bottom:110px;background:rgba(23,28,26,.92);color:#fff;font-size:15px;padding:12px 18px;border-radius:12px;white-space:nowrap;z-index:6;display:flex;align-items:center;gap:8px}
+  .box{background:#fff;border-radius:20px;margin:6px 14px 12px;padding:16px 16px 12px}
+  .bh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+  .bh b{font-size:17px}
+  .bh span{font-size:13.5px;color:var(--mute)}
+  .bars{display:flex;align-items:flex-end;gap:2px;height:96px}
+  .bars i{flex:1;border-radius:3px 3px 1px 1px}
+  .axis{display:flex;gap:2px;border-top:1px solid #E3E8E5;padding-top:4px}
+  .axis span{flex:1;font-size:11px;color:var(--faint);text-align:center;white-space:nowrap}
+  .sec{display:flex;justify-content:space-between;align-items:baseline;margin:6px 22px 12px}
+  .sec b{font-size:17.5px}
+  .sec span{font-size:14px;color:var(--mute)}
+  .st{padding:6px 16px 30px}
+  .grp{background:#fff;border-radius:20px;margin-top:14px;overflow:hidden}
+  .gh{font-size:14.5px;font-weight:700;color:var(--mute);margin:22px 8px 0}
+  .it{display:flex;align-items:center;gap:14px;min-height:68px;padding:0 18px;cursor:pointer;position:relative}
+  .it+.it::before{content:'';position:absolute;left:68px;right:0;top:0;border-top:1px solid var(--hair)}
+  .it:active{background:#F6F8F7}
+  .ico{width:38px;height:38px;border-radius:12px;background:var(--paper);display:flex;align-items:center;justify-content:center;flex:none;color:#5B6560}
+  .ico svg{width:21px;height:21px;stroke:currentColor;stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .it b{flex:1;font-size:18px;font-weight:600;letter-spacing:-.4px}
+  .it small{font-size:16px;color:var(--mute)}
+  .it .ar{color:#B8BFBB;font-size:20px}
+  .cof{background:linear-gradient(160deg,#F3FAF6,#E6F4EC);border-radius:22px;padding:22px 20px 20px;margin-top:6px}
+  .cof h3{font-size:20px;letter-spacing:-.6px;margin:12px 0 6px}
+  .cof p{font-size:16px;color:var(--ink2);line-height:1.5;margin:0 0 16px}
+  .cof .cbtn{height:56px;border-radius:16px;background:var(--g);color:#fff;font-size:18px;font-weight:700;display:flex;align-items:center;justify-content:center;cursor:pointer}
+  .ver2{font-size:15px;color:var(--faint);text-align:center;margin-top:26px}
+  .phone{background:#F2F4F3}
+  .dlg{position:absolute;inset:0;background:rgba(10,20,15,.45);z-index:20;display:flex;align-items:center;justify-content:center;padding:0 26px;animation:fi .2s}
+  .dbox{background:#fff;border-radius:22px;padding:28px 22px 18px;width:100%;text-align:center;animation:up .25s ease-out}
+  .dbox b{font-size:21px;letter-spacing:-.5px;display:block;margin-top:12px}
+  .dbox p{font-size:16px;color:var(--mute);margin:8px 0 22px;line-height:1.5}
+  .dbox span{height:56px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:17.5px;font-weight:700;background:var(--g);color:#fff;cursor:pointer}
+  @keyframes fi{from{opacity:0}}@keyframes up{from{transform:translateY(16px);opacity:0}}
+</style>
+</head>
+<body>
+<h1>2.0 설정 — 확정 (눌러 보세요)</h1>
+<p class="lead">홈 오른쪽 위 톱니를 누르면 열립니다. 항목은 1.2와 같고, 새 기능은 넣지 않았습니다. <b>오픈소스 라이선스</b>(앱이 쓰는 외부 라이브러리의 저작권 표시)는 새로 넣어 본 것이라 빼도 됩니다. 맨 아래 한 줄 문구도 제안입니다.</p>
+<div class="grid" id="grid"></div>
+<script>
+const BC=n=>n<=10?'#F7B500':n<=20?'#4FB6E8':n<=30?'#F7615E':n<=40?'#A3A8AD':'#9ECB2E';
+const LIGHT=n=>n<=10?'#FDE9A6':n<=20?'#CDEBF8':n<=30?'#FFD3D3':n<=40?'#E2E2E2':'#E3F1B8';
+const B=(n,s,f,c='')=>`<div class="ball ${c}" style="width:${s}px;height:${s}px;font-size:${f}px;background-color:${BC(n)}">${n}</div>`;
+const SB=`<div class="sb"><span class="num">9:41</span><svg viewBox="0 0 64 11"><rect x="0" y="6" width="3" height="5" rx="1" fill="#171C1A"/><rect x="5" y="4" width="3" height="7" rx="1" fill="#171C1A"/><rect x="10" y="2" width="3" height="9" rx="1" fill="#171C1A"/><rect x="15" y="0" width="3" height="11" rx="1" fill="#171C1A"/><rect x="38" y="0.5" width="22" height="10" rx="3" fill="none" stroke="#171C1A"/><rect x="40" y="2.5" width="16" height="6" rx="1.5" fill="#171C1A"/><rect x="61" y="3.5" width="2" height="4" rx="1" fill="#171C1A"/></svg></div>`;
+const I={back:'<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',
+ copy:'<svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>',
+ share:'<svg viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4"/><path d="M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>'};
+const CK='<svg width="13" height="13" viewBox="0 0 12 12"><path d="M2.5 6.2l2.3 2.3 4.7-5" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const CH='<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>';
+const BAR=t=>`<div class="bar"><span class="ic">${I.back}</span><b>${t}</b><span class="ic">${I.copy}</span><span class="ic">${I.share}</span></div>`;
+
+/* 지표(목업용 계산 — 앱에서는 domain) */
+const LAST=[3,14,26,31,38,42];
+const odd=g=>g.filter(n=>n%2).length,high=g=>g.filter(n=>n>=23).length,sum=g=>g.reduce((a,b)=>a+b,0);
+const ac=g=>{const s=new Set();for(let i=0;i<6;i++)for(let j=i+1;j<6;j++)s.add(g[j]-g[i]);return s.size-5};
+const tail=g=>g.reduce((a,n)=>a+n%10,0);
+const cons=g=>g.slice(1).filter((n,i)=>n-g[i]===1).length;
+const zone=g=>[0,0,0,0,0].map((_,z)=>g.filter(n=>Math.min(4,Math.floor((n-1)/10))===z).length);
+const OEP={'0:6':'1%','1:5':'8%','2:4':'24%','3:3':'33%','4:2':'25%','5:1':'8%','6:0':'1%'};
+const sumP=s=>s<=100?['~100','11%']:s<=140?['101~140','41%']:s<=180?['141~180','38%']:['181~','10%'];
+const acP=a=>a>=7?'73%':a>=5?'22%':'5%';
+
+
+const SV=s=>`<svg viewBox="0 0 24 24">${s}</svg>`;
+const CUP=SV('<path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 11h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M8 3c-.6 1 .6 2 0 3M11.5 3c-.6 1 .6 2 0 3"/>');
+const STAR=SV('<path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/>');
+const MAIL=SV('<rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="M4 7l8 6 8-6"/>');
+const INFO=SV('<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/>');
+const DOC=SV('<path d="M7 3.5h7l4 4V20a.5.5 0 0 1-.5.5h-10A.5.5 0 0 1 7 20z"/><path d="M14 3.5V8h4M9.5 12h5M9.5 15.5h5"/>');
+function settings(ph,o){
+  ph.innerHTML=`${SB}<div class="bar" style="background:#F2F4F3"><span class="ic">${I.back}</span><b>설정</b></div><div class="scr st">
+   <div class="cof"><div class="ico" style="background:#fff;color:#1E9E62">${CUP}</div><h3>개발자에게 커피 한 잔</h3><p>앱이 도움이 되셨다면 커피 한 잔으로 응원해 주세요. 광고는 그대로입니다.</p><div class="cbtn">1,000원 후원하기</div></div>
+   <div class="gh">도움</div>
+   <div class="grp"><div class="it rv"><span class="ico">${STAR}</span><b>리뷰 남기기</b><span class="ar">›</span></div>
+    <div class="it"><span class="ico">${MAIL}</span><b>문의하기</b><span class="ar">›</span></div></div>
+   <div class="gh">앱 정보</div>
+   <div class="grp"><div class="it"><span class="ico">${INFO}</span><b>앱 버전</b><small class="num">2.0.0</small></div>
+    <div class="it"><span class="ico">${DOC}</span><b>오픈소스 라이선스</b><span class="ar">›</span></div></div>
+   <div class="ver2">행운로또 · 당첨 번호는 동행복권 발표를 따릅니다</div>
+  </div>`;
+  const thanks=()=>{const d=document.createElement('div');d.className='dlg';d.innerHTML=`<div class="dbox"><div class="ico" style="margin:0 auto;width:56px;height:56px;border-radius:18px;background:#E6F4EC;color:#1E9E62">${CUP}</div><b>커피 감사합니다!</b><p>보내 주신 응원으로<br>더 좋은 앱을 만들겠습니다.</p><span>확인</span></div>`;ph.appendChild(d);d.querySelector('span').onclick=()=>d.remove()};
+  ph.querySelector('.cbtn').onclick=thanks;
+  if(o.thanks)thanks();
+}
+const V=[
+ {t:'① 설정',d:'1.2에 있던 네 가지(커피 후원 · 리뷰 남기기 · 문의하기 · 앱 버전)를 그대로 두고 크게 묶었습니다. 커피 후원은 맨 위 연한 초록 상자, 나머지는 「도움」 · 「앱 정보」 두 묶음. 한 줄 높이 68px, 글자 18px.',o:{}},
+ {t:'② 후원 결제가 끝났을 때',d:'1.2는 짧은 알림(토스트)이었는데, 나이 드신 분이 놓치지 않도록 가운데 창으로 띄우고 [확인]으로 닫습니다. 결제 창 자체는 구글 Play 화면이라 그리지 않았습니다.',o:{thanks:true}}];
+
+const grid=document.getElementById('grid');
+V.forEach(v=>{const el=document.createElement('div');el.className='ver';el.innerHTML=`<div class="vh">${v.t}<span>${v.d}</span></div><div class="phone"></div>`;grid.appendChild(el);settings(el.querySelector('.phone'),v.o)});
+</script>
+</body>
+</html>

@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>2.0 홈 — v2 (인기 로또 앱 참고)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  :root{
+    --p:#1E9E62; --p-press:#178A55; --p-tint:#E9F6EF;
+    --bg:#F2F4F6; --card:#FFFFFF; --text:#191F28; --sub:#6B7684; --weak:#B0B8C1; --line:#F2F4F6;
+    --b1:#FBC400; --b2:#69C8F2; --b3:#FF7272; --b4:#AAAAAA; --b5:#B0D840;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Pretendard,system-ui,sans-serif;background:#DADFE3;color:var(--text);padding:28px 28px 60px;-webkit-font-smoothing:antialiased}
+  h1{font-size:21px;font-weight:700;margin-bottom:6px}
+  .lead{color:#4E5968;font-size:14px;line-height:1.65;margin-bottom:24px;max-width:980px}
+  .wrap{display:flex;gap:40px;align-items:flex-start;flex-wrap:wrap}
+
+  .phone{width:380px;background:var(--bg);border-radius:32px;border:8px solid #111;overflow:hidden;flex:none;position:relative;padding-bottom:78px}
+  .status{height:30px;display:flex;justify-content:space-between;align-items:center;padding:0 24px;font-size:13px;font-weight:600}
+  .appbar{height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 10px 0 22px}
+  .brand{font-size:21px;font-weight:800;letter-spacing:-.6px}
+  .brand em{font-style:normal;color:var(--p)}
+  .ib{width:42px;height:42px;display:inline-flex;align-items:center;justify-content:center}
+  .ib svg{width:24px;height:24px;stroke:#333D4B;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+
+  .card{background:var(--card);border-radius:22px;margin:0 14px 12px;padding:20px}
+  .row{display:flex;justify-content:space-between;align-items:center}
+
+  /* 다음 추첨 */
+  .next .k{font-size:14px;color:var(--sub);font-weight:500}
+  .next .t{font-size:24px;font-weight:800;letter-spacing:-.6px;margin-top:4px}
+  .next .t span{color:var(--p)}
+  .next .d{font-size:13px;color:var(--sub);margin-top:4px}
+  .chip{background:var(--p-tint);color:var(--p);font-weight:700;font-size:13px;border-radius:10px;padding:8px 11px;white-space:nowrap}
+
+  /* 당첨 번호 */
+  .res .h{display:flex;align-items:baseline;gap:8px}
+  .res .h b{font-size:19px;font-weight:800;letter-spacing:-.4px}
+  .res .h span{font-size:13px;color:var(--sub)}
+  .res .more{font-size:13px;color:var(--sub);font-weight:500}
+  .balls{display:flex;align-items:center;gap:6px;margin:16px 0 18px}
+  .ball{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+        font-size:15px;font-weight:700;color:#fff;font-variant-numeric:tabular-nums;text-shadow:0 0 1px rgba(0,0,0,.15)}
+  .plus{color:var(--weak);font-size:16px;margin:0 1px}
+  .prize{background:#F9FAFB;border-radius:14px;padding:12px 14px}
+  .prize .l{display:flex;justify-content:space-between;font-size:14px;padding:3px 0}
+  .prize .l span{color:var(--sub)}
+  .prize .l b{font-variant-numeric:tabular-nums;font-weight:700}
+  .prize .l b.g{color:var(--text);font-size:16px}
+
+  /* 번호 뽑기 */
+  .sec{font-size:17px;font-weight:700;letter-spacing:-.3px;padding:10px 24px 10px}
+  .draws{display:flex;flex-direction:column;gap:0}
+  .draw{display:flex;align-items:center;gap:14px;padding:14px 0}
+  .draw + .draw{border-top:1px solid var(--line)}
+  .draw .ic{width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;flex:none}
+  .draw .ic svg{width:24px;height:24px;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+  .draw .tx{flex:1}
+  .draw .tx b{font-size:16.5px;letter-spacing:-.3px}
+  .draw .tx p{font-size:13.5px;color:var(--sub);margin-top:3px}
+  .draw .go{font-size:14px;font-weight:700;color:#fff;background:var(--p);border-radius:10px;padding:9px 13px}
+  .draw .go.sub{background:#F2F4F6;color:#4E5968}
+
+  /* 저장 */
+  .saved .item{padding:12px 0}
+  .saved .item + .item{border-top:1px solid var(--line)}
+  .saved .meta{display:flex;justify-content:space-between;font-size:13px;color:var(--sub);margin-bottom:8px}
+  .saved .meta b{color:var(--text);font-weight:600}
+  .mini{display:flex;gap:5px}
+  .mini .ball{width:28px;height:28px;font-size:12.5px}
+
+  /* 하단 탭 */
+  .tabs{position:absolute;left:0;right:0;bottom:0;height:70px;background:#fff;border-top:1px solid #E5E8EB;display:flex;padding:8px 6px 12px}
+  .tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11.5px;color:var(--weak);font-weight:600}
+  .tab svg{width:24px;height:24px;stroke:var(--weak);fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+  .tab.on{color:var(--text)}
+  .tab.on svg{stroke:var(--text)}
+
+  /* 오른쪽 설명 */
+  .notes{max-width:500px;font-size:14px;line-height:1.7}
+  .notes h2{font-size:16px;margin:0 0 10px}
+  table{border-collapse:collapse;width:100%;background:#fff;border-radius:12px;overflow:hidden;margin-bottom:22px;font-size:13.5px}
+  th,td{text-align:left;padding:9px 12px;border-bottom:1px solid #EEF0F2;vertical-align:top}
+  th{background:#F7F8FA;font-weight:700;font-size:13px}
+  .new{background:#FFF8E6;border-radius:12px;padding:14px 16px;font-size:13.5px}
+  .new b{display:block;margin-bottom:6px}
+</style>
+</head>
+<body>
+<h1>2.0 홈 — v2 (Play 스토어 인기 로또 앱 8개 참고)</h1>
+<p class="lead">로또노트 · 로또피그 · 로또 당첨 확인(보케리아) · 로또퍼스트 · 로또핀더 · 로또박스 · 픽넘버 · 로또복권 당첨확인(Dango) 화면을 보고 공통점을 따랐습니다.
+회색빛 바탕 위 흰 카드, 단색 로또 공, 아래 탭 바, 강조색 하나. 회차 번호 · 금액 · 남은 시간 · 저장 목록은 예시 값입니다.</p>
+
+<div class="wrap">
+<div class="phone">
+  <div class="status"><span>9:41</span><span>▮▮ ▮</span></div>
+  <div class="appbar">
+    <div class="brand">행운<em>로또</em></div>
+    <div>
+      <span class="ib"><svg viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><rect x="8" y="8" width="8" height="8" rx="1"/></svg></span>
+      <span class="ib"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></span>
+    </div>
+  </div>
+
+  <div class="card next">
+    <div class="row">
+      <div>
+        <div class="k">1255회 추첨까지</div>
+        <div class="t"><span>4일 23시간</span> 남았어요</div>
+        <div class="d">12월 19일 토요일 오후 8시 35분</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card res">
+    <div class="row">
+      <div class="h"><b>1254회 당첨 번호</b><span>12.12</span></div>
+      <span class="more">지난 회차 ›</span>
+    </div>
+    <div class="balls" id="hero"></div>
+    <div class="prize">
+      <div class="l"><span>1등 당첨금</span><b class="g">21억 4,380만원</b></div>
+      <div class="l"><span>1등 당첨자</span><b>12명</b></div>
+      <div class="l"><span>총 판매 금액</span><b>1,178억원</b></div>
+    </div>
+  </div>
+
+  <div class="card" style="padding-top:6px;padding-bottom:6px">
+    <div class="draws">
+      <div class="draw">
+        <div class="ic" style="background:var(--p-tint)"><svg viewBox="0 0 24 24" style="stroke:var(--p)"><path d="M12 11c-2.4-4.2-6.8-3.3-6.3 0 .4 2.5 3.7 2.6 6.3 0zM13 12c4.2-2.4 3.3-6.8 0-6.3-2.5.4-2.6 3.7 0 6.3zM12 13c2.4 4.2 6.8 3.3 6.3 0-.4-2.5-3.7-2.6-6.3 0zM11 12c-4.2 2.4-3.3 6.8 0 6.3 2.5-.4 2.6-3.7 0-6.3z"/></svg></div>
+        <div class="tx"><b>행운 추첨</b><p>내 키워드를 섞어서 뽑아요</p></div>
+        <div class="go">뽑기</div>
+      </div>
+      <div class="draw">
+        <div class="ic" style="background:#EEF3FF"><svg viewBox="0 0 24 24" style="stroke:#3182F6"><path d="M5 19V12M10 19V6M15 19v-5M20 19V9"/></svg></div>
+        <div class="tx"><b>통계 추첨</b><p>자주 나온 번호를 넣어서 뽑아요</p></div>
+        <div class="go">뽑기</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec">저장한 번호</div>
+  <div class="card saved" style="padding-top:8px;padding-bottom:8px">
+    <div class="item"><div class="meta"><span><b>행운</b> · 부자 되자</span><span>오늘 · 5게임</span></div><div class="mini" id="s1"></div></div>
+    <div class="item"><div class="meta"><span><b>통계</b> · 포함 7, 34</span><span>12월 10일 · 3게임</span></div><div class="mini" id="s2"></div></div>
+  </div>
+
+  <div class="tabs">
+    <div class="tab on"><svg viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/></svg>홈</div>
+    <div class="tab"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v8M8 12h8"/></svg>번호 뽑기</div>
+    <div class="tab"><svg viewBox="0 0 24 24"><path d="M5 19V12M10 19V6M15 19v-5M20 19V9"/></svg>통계</div>
+    <div class="tab"><svg viewBox="0 0 24 24"><path d="M6 4h12v17l-6-4-6 4z"/></svg>보관함</div>
+  </div>
+</div>
+
+<div class="notes">
+  <h2>참고 앱에서 가져온 것</h2>
+  <table>
+    <tr><th>무엇을</th><th>어떻게</th><th>본 앱</th></tr>
+    <tr><td>바탕과 카드</td><td>회색빛 바탕(#F2F4F6) 위에 둥근 흰 카드를 쌓습니다. 카드마다 한 가지 내용만 담습니다.</td><td>로또노트 · 로또피그 · 로또핀더</td></tr>
+    <tr><td>로또 공</td><td>그림자 · 빛 반사 없는 단색 공에 흰 숫자. 색은 실제 로또 공 색(노랑 · 하늘 · 분홍빛 빨강 · 회색 · 연두).</td><td>로또피그 · 보케리아 · 로또퍼스트</td></tr>
+    <tr><td>홈 맨 위</td><td>다음 추첨까지 남은 시간을 크게.</td><td>로또피그(남은 시간 표시)</td></tr>
+    <tr><td>당첨 번호 카드</td><td>회차 · 날짜 · 공 · 1등 당첨금 · 당첨자 수를 한 카드에.</td><td>모든 앱 공통</td></tr>
+    <tr><td>아래 탭 바</td><td>홈 · 번호 뽑기 · 통계 · 보관함. 자주 가는 곳을 한 번에.</td><td>로또노트 · 보케리아 · 픽넘버</td></tr>
+    <tr><td>강조색</td><td>강조색 하나(우리는 초록)를 버튼 · 남은 시간에만.</td><td>로또피그(주황) · 로또노트(파랑)</td></tr>
+  </table>
+
+  <div class="new"><b>1.2에 없던 것 — 결정이 필요합니다</b>
+  ① <b style="display:inline">다음 추첨까지 남은 시간</b> 카드: 기기 시간으로 계산하므로 서버가 필요 없습니다.<br>
+  ② <b style="display:inline">아래 탭 바</b>: 1.2는 홈에서 버튼으로 들어가는 구조입니다. 탭 바를 넣으면 화면 이동 방식이 바뀝니다. 탭 구성(홈 · 번호 뽑기 · 통계 · 보관함)도 정해야 합니다.<br>
+  ③ <b style="display:inline">저장한 번호 미리 보기</b>: 홈에서 최근 저장 2개.<br><br>
+  참고 앱들이 많이 넣었지만 여기엔 안 넣은 것: 저장한 번호의 당첨 여부 자동 확인 · 근처 판매점 지도 · 출석 체크.</div>
+</div>
+</div>
+
+<script>
+const bc=n=>n<=10?'var(--b1)':n<=20?'var(--b2)':n<=30?'var(--b3)':n<=40?'var(--b4)':'var(--b5)';
+const ball=n=>`<div class="ball" style="background:${bc(n)}">${n}</div>`;
+document.getElementById('hero').innerHTML=[3,14,26,31,38,42].map(ball).join('')+'<span class="plus">+</span>'+ball(17);
+document.getElementById('s1').innerHTML=[3,11,19,24,32,40].map(ball).join('');
+document.getElementById('s2').innerHTML=[7,13,22,29,34,41].map(ball).join('');
+</script>
+</body>
+</html>

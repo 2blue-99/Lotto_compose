@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>2.0 메인 색 — v2 (밝은 초록 3가지, 평평한 화면)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  :root{ --text:#191F1C; --sub:#737B77; --weak:#A3AAA6; --line:#EBEEEC; --band:#F2F4F3;
+         --b1:#F7B500; --b2:#2F80D8; --b3:#E5484D; --b4:#8E959B; --b5:#22A35A; }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Pretendard,system-ui,sans-serif;background:#E9ECEA;color:var(--text);padding:28px 24px 60px}
+  h1{font-size:21px;font-weight:700;margin-bottom:6px}
+  .lead{color:var(--sub);font-size:14px;line-height:1.65;margin-bottom:24px;max-width:1120px}
+  .row{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start}
+  .opt{width:360px}
+  .opt-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+  .dot{width:34px;height:34px;border-radius:8px;background:var(--p)}
+  .opt-head b{font-size:16px;display:block}
+  .opt-head code{font-size:12px;color:var(--sub)}
+  .phone{background:#fff;border-radius:26px;border:7px solid #1b1d1c;overflow:hidden;padding-bottom:84px;position:relative}
+  .status{height:26px}
+  .top{padding:6px 20px 14px;display:flex;align-items:center;justify-content:space-between}
+  .top .title{font-size:22px;font-weight:800;letter-spacing:-0.4px}
+  .top svg{width:22px;height:22px;stroke:var(--text);stroke-width:1.8;fill:none;margin-left:14px}
+  .sec{padding:18px 20px}
+  .band{height:10px;background:var(--band)}
+  .label{font-size:13px;color:var(--sub);font-weight:600;margin-bottom:6px;display:flex;justify-content:space-between}
+  .label a{color:var(--sub);font-weight:500;text-decoration:none}
+  .round{font-size:20px;font-weight:800;letter-spacing:-0.3px;margin-bottom:12px}
+  .round small{font-size:13px;font-weight:500;color:var(--sub);margin-left:6px}
+  .balls{display:flex;gap:6px;align-items:center}
+  .ball{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+        font-size:14px;font-weight:700;color:#fff;font-variant-numeric:tabular-nums;
+        background-image:radial-gradient(circle at 35% 30%,rgba(255,255,255,.35),rgba(255,255,255,0) 55%)}
+  .ball.sm{width:28px;height:28px;font-size:12.5px}
+  .plus{color:var(--weak);font-weight:700;margin:0 2px}
+  .prize{margin-top:14px;display:flex;justify-content:space-between;font-size:14px}
+  .prize span{color:var(--sub)}
+  .prize b{font-variant-numeric:tabular-nums}
+  /* 조건: 설정 목록처럼 */
+  .cond{display:flex;justify-content:space-between;align-items:center;padding:11px 0;font-size:15px;border-bottom:1px solid var(--line)}
+  .cond:last-child{border-bottom:none}
+  .cond .v{color:var(--weak);font-size:14px}
+  .cond .v.on{color:var(--p);font-weight:700}
+  .cond .v::after{content:' ›';color:var(--weak);font-weight:400}
+  /* 결과: 로또 용지처럼 */
+  .slip{border-top:2px solid var(--text);margin-top:6px}
+  .g{display:grid;grid-template-columns:22px 1fr auto;align-items:center;gap:8px;padding:11px 0 9px;border-bottom:1px dashed #D9DEDB}
+  .g .s{font-weight:800;font-size:14px}
+  .g .sum{font-size:13px;color:var(--sub);font-variant-numeric:tabular-nums;text-align:right}
+  .g .sum b{display:block;color:var(--text);font-size:15px}
+  .g .meta{grid-column:2 / 4;font-size:12.5px;color:var(--sub);font-variant-numeric:tabular-nums;margin-top:-2px}
+  .g .meta i{font-style:normal;color:var(--weak);margin:0 5px}
+  .g.open .meta{color:var(--text)}
+  .more{grid-column:2 / 4;font-size:12.5px;line-height:1.85;color:var(--sub);margin-top:4px;padding-left:10px;border-left:2px solid var(--p)}
+  .more b{color:var(--text);font-weight:600}
+  .more em{font-style:normal;color:var(--p);font-weight:700}
+  .acts{display:flex;justify-content:flex-end;gap:18px;padding-top:12px;font-size:14px;font-weight:600}
+  .acts span{color:var(--sub)}
+  .acts span.on{color:var(--p)}
+  .cta{position:absolute;left:0;right:0;bottom:0;padding:12px 20px 18px;background:#fff;border-top:1px solid var(--line)}
+  .cta div{background:var(--p);color:#fff;border-radius:10px;text-align:center;padding:15px 0;font-size:17px;font-weight:700}
+  .note{margin-top:34px;max-width:1120px;font-size:13.5px;color:var(--sub);line-height:1.75}
+  .note b{color:var(--text)}
+</style>
+</head>
+<body>
+<h1>v2 — 밝은 초록 3가지, 평평한 화면</h1>
+<p class="lead">v1의 둥근 카드 · 알약 모양 칩 · 파스텔 태그 · 그라데이션을 모두 걷어 냈습니다. 흰 바탕에 구역은 회색 띠로만 나누고, 초록은 <b>누르는 것과 켠 것</b>에만 씁니다.
+결과는 로또 용지처럼 A~E 줄을 점선으로 나눴습니다. 세 화면은 초록 값만 다릅니다. 회차 당첨 번호 · 당첨금 · "역대 1등 중 %"는 예시 숫자입니다.</p>
+
+<div class="row" id="row"></div>
+
+<div class="note">
+  <b>v1에서 바꾼 것</b><br>
+  · 카드 상자 → 흰 바탕 + 회색 띠 구분 · 알약 칩 → 설정 목록 줄(오른쪽에 값) · 지표 태그 → 회색 글자 한 줄<br>
+  · 초록 그라데이션 회차 상자 → 흰 바탕에 굵은 글자 · 노란 "조건 맞춤" 배지 → 없음 · 버튼 3개 → 글자 버튼(저장 · 복사 · 공유) + 아래 고정 [추첨하기] 하나<br>
+  · 로또 공: 살짝 입체감(빛 반사)을 넣고, 색은 실제 로또 공 계열로
+</div>
+
+<script>
+const OPTS = [
+  {name:'A · 기본 밝은 초록', p:'#1E9E62'},
+  {name:'B · 조금 더 선명하게', p:'#12A150'},
+  {name:'C · 조금 더 차분하게', p:'#2A9468'},
+];
+const games = [
+  {s:'A', n:[3,11,19,24,32,40], sum:129, meta:['홀 3 짝 3','고 3 저 3','AC 2'], open:true},
+  {s:'B', n:[5,12,17,28,36,44], sum:142, meta:['홀 2 짝 4','고 3 저 3','AC 8']},
+  {s:'C', n:[2,9,21,22,33,45], sum:132, meta:['홀 4 짝 2','고 2 저 4','AC 7']},
+  {s:'D', n:[1,14,23,27,38,42], sum:145, meta:['홀 3 짝 3','고 4 저 2','AC 7']},
+  {s:'E', n:[7,10,16,29,31,43], sum:136, meta:['홀 4 짝 2','고 3 저 3','AC 10']},
+];
+const bc = n => n<=10?'var(--b1)':n<=20?'var(--b2)':n<=30?'var(--b3)':n<=40?'var(--b4)':'var(--b5)';
+const ball = (n,c='') => `<div class="ball ${c}" style="background-color:${bc(n)}">${n}</div>`;
+const ico = {qr:'<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3M21 14v7h-4M17 21h0"/></svg>',
+             gear:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>'};
+const row = document.getElementById('row');
+OPTS.forEach(o=>{
+  const el=document.createElement('div'); el.className='opt'; el.style.setProperty('--p',o.p);
+  el.innerHTML=`
+  <div class="opt-head"><div class="dot"></div><div><b>${o.name}</b><code>${o.p}</code></div></div>
+  <div class="phone">
+    <div class="status"></div>
+    <div class="top"><div class="title">행운 로또</div><div>${ico.qr}${ico.gear}</div></div>
+    <div class="sec">
+      <div class="label">이번 주 당첨 번호 <a>지난 회차 ›</a></div>
+      <div class="round">1254회<small>12월 12일 토요일</small></div>
+      <div class="balls">${[24,33,36,39,41,44].map(n=>ball(n)).join('')}<span class="plus">+</span>${ball(8)}</div>
+      <div class="prize"><span>1등 당첨금</span><b>21억 4,380만원</b></div>
+    </div>
+    <div class="band"></div>
+    <div class="sec" style="padding-bottom:8px">
+      <div class="label">조건</div>
+      <div class="cond">홀짝<span class="v on">3:3</span></div>
+      <div class="cond">총합<span class="v on">100 ~ 170</span></div>
+      <div class="cond">연속 번호<span class="v on">없음</span></div>
+      <div class="cond">고저 · AC값 · 제외 번호<span class="v">설정 안 함</span></div>
+    </div>
+    <div class="band"></div>
+    <div class="sec">
+      <div class="label">추첨 결과 <a>12월 14일 21:05</a></div>
+      <div class="slip">
+      ${games.map(g=>`
+        <div class="g ${g.open?'open':''}">
+          <div class="s">${g.s}</div>
+          <div class="balls">${g.n.map(n=>ball(n,'sm')).join('')}</div>
+          <div class="sum">총합<b>${g.sum}</b></div>
+          <div class="meta">${g.meta.join('<i>·</i>')}</div>
+          ${g.open?`<div class="more">홀 3 짝 3은 역대 1등 중 <em>33%</em><br>끝수합 <b>19</b> · 연속 번호 <b>0쌍</b> · 지난 회차와 겹침 <b>1개</b><br>구간 1~10 <b>1</b> · 11~20 <b>2</b> · 21~30 <b>1</b> · 31~40 <b>2</b> · 41~45 <b>0</b></div>`:''}
+        </div>`).join('')}
+      </div>
+      <div class="acts"><span class="on">5개 저장</span><span>복사</span><span>공유</span></div>
+    </div>
+    <div class="cta"><div>추첨하기</div></div>
+  </div>`;
+  row.appendChild(el);
+});
+</script>
+</body>
+</html>

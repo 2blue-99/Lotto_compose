@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>2.0 홈 — v9 (당첨 번호 + 홈에서 바로 추첨)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  :root{
+    --p:#1E9E62; --p-d:#17804F; --p-soft:#EAF6EF;
+    --text:#191F28; --t2:#4E5968; --sub:#6B7684; --weak:#B8BFC6; --line:#EEF0F2; --grey:#F4F5F7;
+    --mono:ui-monospace,"SF Mono",Consolas,"Roboto Mono",monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Pretendard,system-ui,sans-serif;background:#E3E5E8;color:var(--text);padding:28px 28px 70px;-webkit-font-smoothing:antialiased;letter-spacing:-.2px}
+  h1{font-size:22px;font-weight:700;margin-bottom:6px}
+  .lead{color:var(--t2);font-size:14px;line-height:1.75;margin-bottom:26px;max-width:1240px}
+  .lead b{color:var(--text)}
+  .grid{display:flex;flex-wrap:wrap;gap:40px 26px}
+  .ver{width:360px}
+  .vh{margin-bottom:12px;font-size:17px;font-weight:700}
+  .vh span{display:block;font-size:13.5px;color:var(--t2);font-weight:400;margin-top:4px;line-height:1.6;min-height:66px}
+  .phone{width:360px;height:760px;background:#fff;border-radius:34px;border:8px solid #101213;overflow:hidden;position:relative;display:flex;flex-direction:column}
+  .status{height:30px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:0 24px;font-size:13px;font-weight:600}
+  .bar{height:48px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 8px 0 20px}
+  .logo{font-size:18px;font-weight:800;letter-spacing:-.6px}
+  .ib{width:42px;height:42px;display:inline-flex;align-items:center;justify-content:center;color:var(--t2)}
+  svg.i{width:24px;height:24px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .ball{border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;font-variant-numeric:tabular-nums}
+  .balls{display:flex;align-items:center;gap:6px}
+
+  /* 당첨 번호 영역 */
+  .win{padding:8px 20px 22px;text-align:center}
+  .win .rn{display:flex;align-items:center;justify-content:space-between}
+  .win .rn b{font-size:30px;font-weight:800;letter-spacing:-1px}
+  .win .rn span{color:var(--t2);display:flex;width:40px;height:40px;align-items:center;justify-content:center}
+  .win .rn span.off{color:#DADDE1}
+  .win .d{font-size:15px;color:var(--sub);margin-top:2px}
+  .win .pz{font-size:17px;color:var(--t2);margin-top:16px}
+  .win .pz b{color:var(--text)}
+  /* 줄어든 당첨 번호 */
+  .mini{display:flex;align-items:center;gap:10px;padding:8px 20px 12px;border-bottom:1px solid var(--line);background:#fff}
+  .mini b{font-size:16px;white-space:nowrap}
+
+  /* 추첨 판 */
+  .panel{background:var(--grey);flex:1;display:flex;flex-direction:column;padding:16px 16px 18px}
+  .seg{display:grid;grid-template-columns:1fr 1fr;background:#E6E8EB;border-radius:12px;padding:4px;height:52px}
+  .seg span{display:flex;align-items:center;justify-content:center;gap:6px;font-size:17px;font-weight:700;color:var(--sub);border-radius:9px}
+  .seg span.on{background:#fff;color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+  .seg svg.i{width:20px;height:20px}
+  .field{background:#fff;border-radius:12px;height:58px;display:flex;align-items:center;padding:0 16px;font-size:17px;margin-top:12px;border:1.5px solid transparent}
+  .field.focus{border-color:var(--p)}
+  .field .ph{color:var(--weak)}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+  .chips span{background:#fff;border-radius:8px;padding:8px 12px;font-size:15px;color:var(--t2)}
+  .opt{display:flex;justify-content:space-between;align-items:center;font-size:15.5px;color:var(--t2);margin-top:14px;padding:0 4px}
+  .opt b{color:var(--text);font-weight:600}
+  .go{background:var(--p);color:#fff;border-radius:12px;height:60px;display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:700;margin-top:auto}
+  .caret{display:inline-block;width:2px;height:22px;background:var(--p);margin-left:1px;vertical-align:middle}
+  .kbd{position:absolute;left:0;right:0;bottom:0;height:236px;background:#D3D6DB;padding:8px 4px;display:grid;grid-template-rows:repeat(4,1fr);gap:8px}
+  .kbd div{display:flex;gap:5px;justify-content:center}
+  .kbd i{background:#fff;border-radius:5px;width:30px;font-style:normal;display:flex;align-items:center;justify-content:center;font-size:15px;color:#333}
+
+  /* 결과 */
+  .res{padding:14px 20px 0}
+  .res .h{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+  .res .h b{font-size:18px}
+  .res .h span{font-size:14px;color:var(--sub)}
+  .slip{background:#FCFCFA;border:1px solid #E8E8E1;border-radius:3px;padding:6px 14px;position:relative}
+  .slip::before,.slip::after{content:'';position:absolute;left:-1px;right:-1px;height:5px;background:radial-gradient(circle at 5px 0,#fff 3px,transparent 3.4px) repeat-x;background-size:10px 5px}
+  .slip::before{top:-1px}.slip::after{bottom:-1px;transform:rotate(180deg)}
+  .g{padding:9px 0;border-bottom:1px dashed #DEDED7}
+  .g:last-child{border-bottom:none}
+  .g .n{display:flex;gap:12px;font-family:var(--mono);font-size:19px;font-weight:600;letter-spacing:.8px}
+  .g .n i{font-style:normal;color:#9AA0A6;font-weight:500}
+  .g .m{font-size:13.5px;color:var(--sub);margin:3px 0 0 26px}
+  .acts{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:8px;padding:14px 20px 18px;border-top:1px solid var(--line);background:#fff;position:absolute;left:0;right:0;bottom:0}
+  .acts div{height:56px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:16.5px;font-weight:700;background:var(--grey);color:var(--text)}
+  .acts div.p{background:var(--p);color:#fff}
+  .tag{display:inline-block;font-size:12px;font-weight:700;color:var(--p-d);background:var(--p-soft);border-radius:5px;padding:2px 6px;margin-left:6px;vertical-align:2px}
+  .q{max-width:1240px;margin-top:40px;background:#fff;border-radius:12px;padding:16px 20px;font-size:14px;line-height:1.8;color:var(--t2)}
+  .q b{color:var(--text)}
+</style>
+</head>
+<body>
+<h1>2.0 홈 — v9 (당첨 번호 확인 + 홈에서 바로 추첨)</h1>
+<p class="lead">앱을 쓰는 이유 두 가지에 맞춰 홈을 두 칸으로 나눴습니다. <b>위 칸 = 이번 회차 당첨 번호</b>(화면에서 가장 크게), <b>아래 칸 = 바로 추첨</b>(행운 · 통계를 구분 버튼으로 바꾸고, 키워드를 넣고 [번호 뽑기]). 뽑으면 화면이 내려가면서 위 칸은 「1254회 + 번호」 한 줄로 줄고, 결과 5게임이 용지 모양으로 나옵니다. 따로 들어가던 행운 추첨 · 통계 추첨 화면은 없어집니다. 회차 · 금액 · 결과 번호는 예시 값입니다.</p>
+<div class="grid" id="grid"></div>
+
+<div class="q"><b>정해 주셔야 할 것</b><br>
+1. 홈에서 바로 뽑으면 지금의 행운 추첨 · 통계 추첨 화면을 없애도 될까요? (없애면 화면 수가 줄고, 1.2 사용자는 뽑는 곳이 바뀝니다.)<br>
+2. 0008에서 정한 조건(홀짝 · 총합 등)은 아래 칸의 「조건」 한 줄을 누르면 아래에서 올라오는 창에서 고르게 했습니다. 이 위치가 괜찮을까요?<br>
+3. 「저장」 「복사」 「다시 뽑기」 세 버튼을 결과 아래에 고정했습니다. 1.2에 있던 「공유」는 복사 옆 더보기로 옮길까요, 넣을까요?<br>
+4. 「내돈지켜 통계의 하단 버튼」은 이번 달 · 1년처럼 둘 중 하나를 고르는 구분 버튼으로 알아듣고 그렸습니다. 다른 모양을 말씀하신 거면 알려 주세요.</div>
+
+<script>
+const bc=n=>n<=10?'#FBC400':n<=20?'#69C8F2':n<=30?'#FF7272':n<=40?'#AAAAAA':'#B0D840';
+const B=(n,s,f)=>`<div class="ball" style="width:${s}px;height:${s}px;font-size:${f}px;background:${bc(n)}">${n}</div>`;
+const W=[3,14,26,31,38,42],BON=17;
+const row=(s,f,g)=>`<div class="balls" style="gap:${g}px;justify-content:center">${W.map(n=>B(n,s,f)).join('')}<span style="color:var(--weak)">+</span>${B(BON,s,f)}</div>`;
+const I={
+ set:'<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
+ qr:'<svg class="i" viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16"/></svg>',
+ save:'<svg class="i" viewBox="0 0 24 24"><path d="M6 4h12v16l-6-4-6 4z"/></svg>',
+ luck:'<svg class="i" viewBox="0 0 24 24"><path d="M12 3l2.2 5.6L20 9.3l-4.4 3.9 1.3 5.8L12 16l-4.9 3 1.3-5.8L4 9.3l5.8-.7z"/></svg>',
+ stat:'<svg class="i" viewBox="0 0 24 24"><path d="M4 20h16M7 16v-5M12 16V6M17 16v-8"/></svg>',
+ l:'<svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',
+ r:'<svg class="i" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>'};
+const topBar=`<div class="status"><span>9:41</span><span>▮▮ ▮</span></div><div class="bar"><div class="logo">행운로또</div><div><span class="ib">${I.qr}</span><span class="ib">${I.save}</span><span class="ib">${I.set}</span></div></div>`;
+const win=`<div class="win"><div class="rn"><span>${I.l}</span><b>1254회 당첨 번호</b><span class="off">${I.r}</span></div><div class="d">12월 12일 토요일</div>
+ <div style="margin-top:20px">${row(40,17,5)}</div><div class="pz">1등 <b>21억 4,380만원</b> · 12명</div></div>`;
+const mini=`<div class="mini"><b>1254회</b><div class="balls" style="gap:4px">${W.map(n=>B(n,26,11.5)).join('')}<span style="color:var(--weak);font-size:13px">+</span>${B(BON,26,11.5)}</div></div>`;
+const seg=(k)=>`<div class="seg"><span class="${k===0?'on':''}">${I.luck}행운 추첨</span><span class="${k===1?'on':''}">${I.stat}통계 추첨</span></div>`;
+const G=[['A','03 11 19 24 32 40','총합 129 · 홀3 짝3'],['B','05 12 17 28 36 44','총합 142 · 홀2 짝4'],['C','02 09 21 22 33 45','총합 132 · 홀4 짝2'],['D','01 14 23 27 38 42','총합 145 · 홀3 짝3'],['E','07 10 16 29 31 43','총합 136 · 홀4 짝2']];
+
+const V=[
+{t:'① 앱을 열었을 때',d:'위 칸에 당첨 번호를 크게. 아래 칸은 회색 판으로 구분하고, [행운 추첨 | 통계 추첨] 중 하나를 고른 뒤 키워드를 넣고 뽑습니다. 저장 기록은 위쪽 줄 아이콘으로.',
+html:`${topBar}${win}<div class="panel">${seg(0)}
+ <div class="field"><span class="ph">키워드 (예: 가족 이름, 생일)</span></div>
+ <div class="chips"><span>부자 되자</span><span>우리 가족</span><span>1225</span></div>
+ <div class="opt"><span>조건</span><b>설정 안 함 ›</b></div>
+ <div class="go">번호 뽑기</div></div>`},
+
+{t:'② 키워드를 입력할 때',d:'입력 칸을 누르면 키보드가 올라오고, 위 칸은 번호만 남는 한 줄로 줄어듭니다. 입력 칸과 [번호 뽑기]가 키보드 바로 위에 보입니다.',
+html:`${topBar}${mini}<div class="panel" style="padding-bottom:250px">${seg(0)}
+ <div class="field focus">부자 되자<span class="caret"></span></div>
+ <div class="opt"><span>조건</span><b>설정 안 함 ›</b></div>
+ <div class="go">번호 뽑기</div></div>
+ <div class="kbd">${['ㅂㅈㄷㄱㅅㅛㅕㅑㅐㅔ','ㅁㄴㅇㄹㅎㅗㅓㅏㅣ','ㅋㅌㅊㅍㅠㅜㅡ','  '].map((r,i)=>`<div>${i===3?'<i style="width:200px"></i><i style="width:70px;background:var(--p);color:#fff">완료</i>':[...r].map(c=>`<i>${c}</i>`).join('')}</div>`).join('')}</div>`},
+
+{t:'③ 뽑은 뒤',d:'화면이 결과로 내려가고 위 칸은 「1254회 + 번호」 한 줄만 남습니다. 결과 5게임은 로또 용지 모양, 게임마다 총합 · 홀짝을 작게. 아래에 [저장] [복사] [다시 뽑기].',
+html:`${topBar}${mini}<div class="res"><div class="h"><b>「부자 되자」로 뽑은 번호</b><span>5게임</span></div>
+ <div class="slip">${G.map(([s,n,m])=>`<div class="g"><div class="n"><i>${s}</i><span>${n}</span></div><div class="m">${m}</div></div>`).join('')}</div>
+ <div style="text-align:center;font-size:14.5px;color:var(--sub);margin-top:12px">↑ 위로 올리면 당첨 번호 · 키워드 입력으로</div></div>
+ <div class="acts"><div>저장</div><div>복사</div><div class="p">다시 뽑기</div></div>`},
+
+{t:'④ 통계 추첨을 골랐을 때',d:'구분 버튼을 통계로 바꾸면 키워드 칸 대신 「기간」과 「꼭 넣을 번호」가 나옵니다. 위 칸 당첨 번호는 그대로 크게 보입니다.',
+html:`${topBar}${win}<div class="panel">${seg(1)}
+ <div class="opt" style="margin-top:16px"><span>기간</span><b>최근 10회 ›</b></div>
+ <div style="background:#fff;border-radius:12px;padding:14px 16px;margin-top:10px">
+  <div style="font-size:15px;color:var(--sub);margin-bottom:10px">자주 나온 번호 <span style="color:var(--weak)">· 눌러서 꼭 넣기</span></div>
+  <div class="balls" style="gap:8px">${[34,7,18,27,42,12].map((n,i)=>`<div style="position:relative">${B(n,36,14.5)}${i<2?'<div style="position:absolute;inset:-3px;border:2.5px solid var(--text);border-radius:50%"></div>':''}</div>`).join('')}</div>
+ </div>
+ <div class="opt"><span>조건</span><b>설정 안 함 ›</b></div>
+ <div class="go">번호 뽑기</div></div>`}
+];
+const grid=document.getElementById('grid');
+V.forEach(v=>{const d=document.createElement('div');d.className='ver';
+ d.innerHTML=`<div class="vh">${v.t}<span>${v.d}</span></div><div class="phone">${v.html}</div>`;grid.appendChild(d)});
+</script>
+</body>
+</html>

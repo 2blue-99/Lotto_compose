@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>2.0 홈 — 5가지 버전</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  :root{
+    --p:#1E9E62; --p-soft:#E8F6EE;
+    --text:#191F28; --t2:#4E5968; --sub:#8B95A1; --weak:#B0B8C1; --grey:#F2F4F6; --grey2:#F9FAFB; --line:#E5E8EB;
+    --b1:#FBC400; --b2:#69C8F2; --b3:#FF7272; --b4:#AAAAAA; --b5:#B0D840;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Pretendard,system-ui,sans-serif;background:#E4E7EA;color:var(--text);padding:28px 28px 70px;-webkit-font-smoothing:antialiased;letter-spacing:-.2px}
+  h1{font-size:22px;font-weight:700;margin-bottom:6px}
+  .lead{color:var(--t2);font-size:14px;line-height:1.65;margin-bottom:28px;max-width:1100px}
+  .grid{display:flex;flex-wrap:wrap;gap:36px 30px}
+  .ver{width:360px}
+  .vh{margin-bottom:12px}
+  .vh b{font-size:17px}
+  .vh p{font-size:13.5px;color:var(--t2);line-height:1.6;margin-top:4px;min-height:44px}
+
+  .phone{width:360px;height:760px;background:#fff;border-radius:34px;border:8px solid #101213;overflow:hidden;position:relative;display:flex;flex-direction:column}
+  .phone.g{background:var(--grey)}
+  .status{height:30px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:0 24px;font-size:13px;font-weight:600}
+  .bar{height:50px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 8px 0 20px}
+  .logo{font-size:19px;font-weight:800;letter-spacing:-.6px}
+  .logo i{font-style:normal;color:var(--p)}
+  .ib{width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center}
+  .ib svg{width:23px;height:23px;stroke:#4E5968;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .body{flex:1;overflow:hidden;position:relative}
+
+  .ball{width:38px;height:38px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;color:#fff;font-variant-numeric:tabular-nums}
+  .ball.m{width:32px;height:32px;font-size:13.5px}
+  .ball.s{width:26px;height:26px;font-size:11.5px}
+  .ball.l{width:42px;height:42px;font-size:16.5px}
+  .balls{display:flex;align-items:center;gap:6px}
+  .plus{color:var(--weak);font-size:15px;margin:0 1px}
+
+  .eyebrow{font-size:14px;color:var(--sub);font-weight:500}
+  .head{font-size:25px;font-weight:700;line-height:1.36;letter-spacing:-.7px}
+  .head em{font-style:normal;color:var(--p)}
+  .gap{height:12px;background:var(--grey)}
+  .stitle{font-size:18px;font-weight:700;letter-spacing:-.4px;padding:24px 20px 6px}
+
+  /* 토스식 목록 줄 */
+  .li{display:flex;align-items:center;gap:14px;padding:13px 20px}
+  .emo{width:42px;height:42px;border-radius:50%;background:var(--grey);display:flex;align-items:center;justify-content:center;font-size:21px;flex:none}
+  .li .tx{flex:1;min-width:0}
+  .li .tx b{display:block;font-size:16.5px;font-weight:600}
+  .li .tx span{display:block;font-size:13.5px;color:var(--sub);margin-top:2px}
+  .li .chev{color:var(--weak);font-size:20px}
+  .li .val{font-size:15px;color:var(--sub)}
+  .sbtn{background:var(--p-soft);color:var(--p);font-size:14px;font-weight:700;border-radius:9px;padding:8px 12px}
+  .link{font-size:14px;color:var(--sub);font-weight:500}
+  .kv{display:flex;justify-content:space-between;font-size:15px;padding:5px 0}
+  .kv span{color:var(--sub)}
+  .kv b{font-weight:600;font-variant-numeric:tabular-nums}
+  .btn{background:var(--p);color:#fff;font-size:17px;font-weight:700;border-radius:16px;text-align:center;padding:17px 0}
+  .btn.grey{background:var(--grey);color:var(--t2)}
+  .white{background:#fff;border-radius:22px;margin:0 12px 12px}
+
+  .notes{margin-top:12px;font-size:13px;line-height:1.65;color:var(--t2)}
+  .notes b{color:var(--text)}
+  .notes .good::before{content:'좋은 점  ';color:var(--p);font-weight:700}
+  .notes .bad::before{content:'아쉬운 점  ';color:#E2474C;font-weight:700}
+  .foot{max-width:1100px;margin-top:40px;font-size:13.5px;line-height:1.75;color:var(--t2);background:#fff;border-radius:14px;padding:16px 20px}
+  .foot b{color:var(--text)}
+</style>
+</head>
+<body>
+<h1>2.0 홈 — 5가지 버전</h1>
+<p class="lead">토스 앱의 방식(흰 바탕 · 큰 글자 · 넉넉한 여백 · 테두리 없는 목록 줄 · 강조색은 한 곳에만)을 따랐습니다. 다섯 버전 모두 1.2 홈의 기능(회차 당첨 번호 · 회차 넘기기 · 당첨금 · 행운 추첨 · 통계 추첨 · 저장 기록 · QR · 설정)만 담았고, 새 기능은 넣지 않았습니다. 메인 색은 <code>#1E9E62</code>. 회차 · 금액 · 저장 개수는 예시 값입니다.</p>
+
+<div class="grid" id="grid"></div>
+
+<div class="foot">
+<b>다섯 버전의 차이를 한 줄로</b><br>
+1 · 큰 제목형 — 당첨 결과를 문장으로 크게 보여 주고, 나머지는 목록 줄로 정리합니다.<br>
+2 · 고르기형 — "어떻게 뽑을까요?"를 가운데 두고, 두 추첨 방법을 큰 타일로 고르게 합니다.<br>
+3 · 블록형 — 회색 바탕에 흰 블록을 쌓는 토스 홈 화면 구조입니다.<br>
+4 · 아래 버튼형 — 화면 아래 [번호 뽑기] 버튼 하나만 두고, 누르면 방법을 고르는 창이 올라옵니다(오른쪽은 창이 열린 상태).<br>
+5 · 바로가기형 — 당첨 번호 아래에 동그란 바로가기 4개(행운 · 통계 · QR · 저장)를 한 줄로 둡니다.
+</div>
+
+<script>
+const bc=n=>n<=10?'var(--b1)':n<=20?'var(--b2)':n<=30?'var(--b3)':n<=40?'var(--b4)':'var(--b5)';
+const B=(n,c='')=>`<div class="ball ${c}" style="background:${bc(n)}">${n}</div>`;
+const WIN=[3,14,26,31,38,42], BON=17;
+const balls=(c='',gap)=>`<div class="balls"${gap?` style="gap:${gap}px"`:''}>${WIN.map(n=>B(n,c)).join('')}<span class="plus">+</span>${B(BON,c)}</div>`;
+const IC={
+ qr:'<svg viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><rect x="8.5" y="8.5" width="7" height="7" rx="1"/></svg>',
+ set:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>'};
+const topBar=(qr=true)=>`<div class="status"><span>9:41</span><span>▮▮ ▮</span></div>
+ <div class="bar"><div class="logo">행운<i>로또</i></div><div>${qr?`<span class="ib">${IC.qr}</span>`:''}<span class="ib">${IC.set}</span></div></div>`;
+const li=(e,t,s,right='<span class="chev">›</span>')=>`<div class="li"><div class="emo">${e}</div><div class="tx"><b>${t}</b>${s?`<span>${s}</span>`:''}</div>${right}</div>`;
+
+const V=[];
+
+/* 1. 큰 제목형 */
+V.push({t:'1 · 큰 제목형',d:'당첨 결과를 한 문장으로 크게 보여 줍니다. 나머지는 모두 같은 모양의 목록 줄입니다.',
+good:'처음 보는 사람도 무엇을 하는 화면인지 바로 압니다. 모양이 한 가지라 가장 깔끔합니다.',
+bad:'추첨 버튼이 목록 줄이라, 앱의 핵심 기능이 덜 눈에 띕니다.',
+html:`${topBar()}<div class="body">
+  <div style="padding:14px 20px 22px">
+    <div class="eyebrow">1254회 · 12월 12일 토요일</div>
+    <div class="head" style="margin:6px 0 20px">이번 주 1등은<br><em>21억 4,380만원</em>이에요</div>
+    ${balls('',6)}
+    <div style="display:flex;justify-content:space-between;margin-top:18px"><span class="link">당첨자 12명 · 판매 1,178억원</span><span class="link">지난 회차 ›</span></div>
+  </div>
+  <div class="gap"></div>
+  <div class="stitle">번호 뽑기</div>
+  ${li('🍀','행운 추첨','내 키워드를 섞어서 뽑아요')}
+  ${li('📊','통계 추첨','자주 나온 번호를 넣어서 뽑아요')}
+  <div class="gap" style="margin-top:12px"></div>
+  ${li('📷','QR로 당첨 확인','','<span class="chev">›</span>')}
+  ${li('🗂️','저장한 번호','','<span class="val">8개 ›</span>')}
+</div>`});
+
+/* 2. 고르기형 */
+V.push({t:'2 · 고르기형',d:'"어떻게 뽑을까요?"를 화면 가운데에 두고, 두 추첨 방법을 큰 타일로 고르게 합니다.',
+good:'앱에 들어오면 바로 번호 뽑기로 손이 갑니다. 두 방법의 차이도 한눈에 보입니다.',
+bad:'당첨 번호가 작아집니다. 당첨 확인하러 들어오는 사람에게는 한 번 더 눌러야 하는 화면입니다.',
+html:`${topBar()}<div class="body">
+  <div style="margin:6px 20px 0;background:var(--grey2);border-radius:18px;padding:16px">
+    <div style="display:flex;justify-content:space-between;margin-bottom:12px"><b style="font-size:15px">1254회 당첨 번호</b><span class="link">더보기 ›</span></div>
+    ${balls('m',5)}
+  </div>
+  <div style="padding:34px 20px 0">
+    <div class="head">오늘은 어떻게<br>뽑아 볼까요?</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:22px">
+      <div style="background:var(--p-soft);border-radius:20px;padding:20px 16px;height:168px;display:flex;flex-direction:column">
+        <div style="font-size:36px">🍀</div><div style="flex:1"></div>
+        <b style="font-size:17px">행운 추첨</b><span style="font-size:13px;color:var(--t2);margin-top:4px">키워드를 섞어서</span></div>
+      <div style="background:var(--grey);border-radius:20px;padding:20px 16px;height:168px;display:flex;flex-direction:column">
+        <div style="font-size:36px">📊</div><div style="flex:1"></div>
+        <b style="font-size:17px">통계 추첨</b><span style="font-size:13px;color:var(--t2);margin-top:4px">자주 나온 번호로</span></div>
+    </div>
+  </div>
+  <div style="margin-top:22px">
+  ${li('🗂️','저장한 번호','','<span class="val">8개 ›</span>')}
+  ${li('📷','QR로 당첨 확인','')}
+  </div>
+</div>`});
+
+/* 3. 블록형 */
+V.push({t:'3 · 블록형',g:true,d:'회색 바탕에 흰 블록을 쌓는 토스 홈 구조입니다. 블록마다 한 가지 일만 합니다.',
+good:'정보가 블록으로 나뉘어 길어져도 읽기 쉽습니다. 나중에 블록을 더하거나 빼기 쉽습니다.',
+bad:'블록이 많아지면 다시 카드가 잔뜩 쌓인 화면처럼 보일 수 있습니다.',
+html:`${topBar()}<div class="body">
+  <div class="white" style="padding:20px">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div><div style="font-size:19px;font-weight:700">1254회</div><div style="font-size:13.5px;color:var(--sub);margin-top:2px">12월 12일 토요일 추첨</div></div>
+      <div style="display:flex;gap:4px"><span style="width:32px;height:32px;border-radius:50%;background:var(--grey);display:flex;align-items:center;justify-content:center;color:var(--t2)">‹</span><span style="width:32px;height:32px;border-radius:50%;background:var(--grey);display:flex;align-items:center;justify-content:center;color:var(--weak)">›</span></div>
+    </div>
+    <div style="margin:18px 0 16px">${balls('m',6)}</div>
+    <div style="border-top:1px solid var(--grey);padding-top:10px">
+      <div class="kv"><span>1등 당첨금</span><b>21억 4,380만원</b></div>
+      <div class="kv"><span>1등 당첨자</span><b>12명</b></div>
+    </div>
+  </div>
+  <div class="white" style="padding:8px 0">
+    ${li('🍀','행운 추첨','내 키워드를 섞어서 뽑아요','<span class="sbtn">뽑기</span>')}
+    ${li('📊','통계 추첨','자주 나온 번호를 넣어서 뽑아요','<span class="sbtn">뽑기</span>')}
+  </div>
+  <div class="white" style="padding:8px 0">
+    ${li('🗂️','저장한 번호','','<span class="val">8개 ›</span>')}
+    ${li('📷','QR로 당첨 확인','')}
+  </div>
+</div>`});
+
+/* 4. 아래 버튼형 (창 열린 상태) */
+V.push({t:'4 · 아래 버튼형',d:'화면 아래에 [번호 뽑기] 버튼 하나만 둡니다. 누르면 방법을 고르는 창이 아래에서 올라옵니다. 그림은 창이 열린 상태입니다.',
+good:'엄지로 누르기 가장 쉬운 자리에 핵심 버튼이 있습니다. 홈은 당첨 번호만 보여 줘서 매우 단정합니다.',
+bad:'두 추첨 방법이 처음엔 보이지 않아, 통계 추첨이 있는 줄 모르는 사람이 생길 수 있습니다.',
+html:`${topBar()}<div class="body">
+  <div style="padding:14px 20px">
+    <div class="eyebrow">1254회 당첨 번호</div>
+    <div class="head" style="margin:6px 0 22px">12월 12일<br>추첨 결과예요</div>
+    ${balls('l',5)}
+    <div style="margin-top:24px">
+      <div class="kv"><span>1등 당첨금</span><b>21억 4,380만원</b></div>
+      <div class="kv"><span>1등 당첨자</span><b>12명</b></div>
+      <div class="kv"><span>총 판매 금액</span><b>1,178억원</b></div>
+    </div>
+  </div>
+  <div class="gap"></div>
+  ${li('🗂️','저장한 번호','','<span class="val">8개 ›</span>')}
+  ${li('🕘','지난 회차 보기','')}
+  <div style="position:absolute;inset:0;background:rgba(0,0,0,.45)"></div>
+  <div style="position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:26px 26px 0 0;padding:24px 20px 20px">
+    <div style="font-size:21px;font-weight:700;margin-bottom:18px">어떻게 뽑을까요?</div>
+    <div style="display:flex;align-items:center;gap:14px;padding:14px;border-radius:16px;background:var(--p-soft);margin-bottom:8px"><div class="emo" style="background:#fff">🍀</div><div style="flex:1"><b style="font-size:16.5px">행운 추첨</b><div style="font-size:13.5px;color:var(--t2);margin-top:2px">내 키워드를 섞어서 뽑아요</div></div><span style="color:var(--p);font-size:20px">✓</span></div>
+    <div style="display:flex;align-items:center;gap:14px;padding:14px;border-radius:16px"><div class="emo">📊</div><div style="flex:1"><b style="font-size:16.5px">통계 추첨</b><div style="font-size:13.5px;color:var(--sub);margin-top:2px">자주 나온 번호를 넣어서 뽑아요</div></div></div>
+    <div class="btn" style="margin-top:16px">다음</div>
+  </div>
+</div>`});
+
+/* 5. 바로가기형 */
+V.push({t:'5 · 바로가기형',d:'당첨 번호 아래에 동그란 바로가기 4개를 한 줄로 둡니다. 위쪽의 QR 아이콘은 바로가기로 옮겼습니다.',
+good:'자주 쓰는 기능 4개가 한 줄에 모여, 어디로 가야 할지 고민할 일이 없습니다.',
+bad:'바로가기 4개가 같은 크기라, 추첨과 QR · 저장의 중요도 차이가 드러나지 않습니다.',
+html:`${topBar(false)}<div class="body">
+  <div style="padding:10px 20px 0;text-align:center">
+    <div class="eyebrow">12월 12일 토요일 추첨</div>
+    <div style="font-size:30px;font-weight:800;letter-spacing:-1px;margin:2px 0 20px">1254회 <span style="font-size:15px;color:var(--weak);font-weight:600">▾</span></div>
+    <div style="display:flex;justify-content:center">${balls('',6)}</div>
+    <div style="margin:22px 0 0;background:var(--grey2);border-radius:16px;padding:14px 18px;text-align:left">
+      <div class="kv"><span>1등 당첨금</span><b style="color:var(--p)">21억 4,380만원</b></div>
+      <div class="kv"><span>1등 당첨자</span><b>12명</b></div>
+    </div>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);padding:26px 12px 22px;text-align:center">
+    ${[['🍀','행운 추첨'],['📊','통계 추첨'],['📷','QR 확인'],['🗂️','저장 번호']].map(([e,t],i)=>`<div><div style="width:56px;height:56px;border-radius:20px;background:${i<2?'var(--p-soft)':'var(--grey)'};margin:0 auto 8px;display:flex;align-items:center;justify-content:center;font-size:26px">${e}</div><div style="font-size:13.5px;font-weight:600;color:var(--t2)">${t}</div></div>`).join('')}
+  </div>
+  <div class="gap"></div>
+  <div style="display:flex;justify-content:space-between;padding:20px 20px 10px"><b style="font-size:17px">최근 저장한 번호</b><span class="link">전체 ›</span></div>
+  <div style="padding:6px 20px"><div style="font-size:13px;color:var(--sub);margin-bottom:8px">행운 추첨 · 오늘</div><div class="balls" style="gap:5px">${[3,11,19,24,32,40].map(n=>B(n,'s')).join('')}</div></div>
+</div>`});
+
+const grid=document.getElementById('grid');
+V.forEach(v=>{const d=document.createElement('div');d.className='ver';
+ d.innerHTML=`<div class="vh"><b>${v.t}</b><p>${v.d}</p></div><div class="phone ${v.g?'g':''}">${v.html}</div>
+ <div class="notes"><div class="good">${v.good}</div><div class="bad">${v.bad}</div></div>`;grid.appendChild(d)});
+</script>
+</body>
+</html>
