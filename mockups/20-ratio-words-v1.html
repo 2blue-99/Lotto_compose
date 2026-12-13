@@ -1,0 +1,30 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>역대 비율 표현 — 비교</title>
+<style>
+body{margin:0;background:#E4E8E6;font-family:Pretendard,-apple-system,"Malgun Gothic",sans-serif;color:#191F1C;padding:28px 34px}
+h1{font-size:22px;margin:0 0 6px}.lead{font-size:15px;color:#5B6560;margin:0 0 22px;max-width:980px;line-height:1.6}
+.row{display:flex;gap:22px;flex-wrap:wrap}
+.col{width:300px}.col h2{font-size:16px;margin:0 0 4px}.col p{font-size:13.5px;color:#5B6560;margin:0 0 12px;line-height:1.5;min-height:60px}
+.panel{background:#fff;border-radius:22px;padding:14px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.t{background:#F3F5F4;border-radius:14px;padding:12px 13px}
+.t span{font-size:14px;color:#5B6560}.t b{display:block;font-size:22px;margin:3px 0 6px}
+.bd{display:inline-flex;height:28px;padding:0 10px;border-radius:14px;font-size:14.5px;font-weight:700;align-items:center}
+.hi{background:#DDF1E6;color:#147A4A}.mid{background:#E8ECEA;color:#4A544F}.lo{background:#FBE7E4;color:#B5472F}
+.sm{font-size:14.5px;color:#147A4A;font-weight:600;line-height:1.35}
+.dots{display:flex;gap:3px;margin:2px 0 5px}.dots i{width:10px;height:10px;border-radius:50%;background:#D5DBD8}.dots i.on{background:#1E9E62}
+.rec{outline:3px solid #1E9E62;outline-offset:6px;border-radius:22px}
+.tag{display:inline-block;background:#1E9E62;color:#fff;font-size:12.5px;font-weight:700;padding:3px 8px;border-radius:6px;margin-left:6px;vertical-align:2px}
+</style></head><body>
+<h1>「역대 1등 중 몇 %」를 쉬운 말로 — 비교</h1>
+<p class="lead">지금 확정본은 「역대 1등 중 33%」처럼 씁니다. 같은 내용(지금까지 1등 번호 가운데 이 모양이 얼마나 나왔는지)을 세 가지로 바꿔 보았습니다. 예시: 총합 129(41%) · 홀짝 3:3(33%) · 고저 3:3(33%) · 번호 퍼짐 2(5%).</p>
+<div class="row" id="r"></div>
+<script>
+const D=[['총합','129',41],['홀 : 짝','3:3',33],['고 : 저','3:3',33],['번호 퍼짐','2',5]];
+const lv=p=>p>=25?['hi','자주 나옴']:p>=10?['mid','가끔 나옴']:['lo','드물게 나옴'];
+const ten=p=>Math.max(1,Math.round(p/10));
+const V=[
+ ['지금 (확정본)','숫자와 % 그대로. 「역대」「%」를 읽고 계산해야 합니다.',p=>`<span class="sm">역대 1등 중 ${p}%</span>`],
+ ['A. 세 단계 말로 <span class="tag">추천</span>','숫자 없이 「자주 나옴 · 가끔 나옴 · 드물게 나옴」 세 가지 말만. 색으로도 구분됩니다. 몇 %부터 「자주」인지는 앱이 정합니다.',p=>{const [c,t]=lv(p);return `<div style="font-size:13px;color:#7A847F;margin-bottom:3px">1등 번호에서</div><span class="bd ${c}">${t}</span>`},1],
+ ['B. 「10번 중 몇 번」','%를 「1등 10번 중 3번꼴」로 바꿉니다. 숫자는 남지만 계산 없이 읽힙니다.',p=>`<span class="sm">1등 10번 중 ${ten(p)}번꼴</span>`],
+ ['C. 점 10개','점 10개 중 몇 개가 초록인지로 보여 주고, 아래에 B 문구를 작게. 눈으로 바로 보입니다.',p=>`<div class="dots">${Array.from({length:10},(_,i)=>`<i class="${i<ten(p)?'on':''}"></i>`).join('')}</div><span class="sm" style="font-size:13px">1등 10번 중 ${ten(p)}번꼴</span>`]];
+document.getElementById('r').innerHTML=V.map(([h,d,f,rec])=>`<div class="col"><h2>${h}</h2><p>${d}</p><div class="panel ${rec?'rec':''}">${D.map(([n,v,p])=>`<div class="t"><span>${n}</span><b>${v}</b>${f(p)}</div>`).join('')}</div></div>`).join('');
+</script></body></html>
