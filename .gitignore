@@ -14,3 +14,7 @@
 .cxx
 local.properties
 google-services.json
+CLAUDE.md
+.claude/settings.local.json
+bash.exe.stackdump
+*.aab
