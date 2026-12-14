@@ -70,7 +70,7 @@
 
 ## 기술 요약
 
-Kotlin 2.0.0 · Jetpack Compose(Material3, BOM 2024.04.01) · MVI(Action · State · Effect) · Hilt · Navigation Compose · Room 2.7.0 · DataStore · Retrofit · CameraX + ML Kit(QR) · AdMob · Play Billing 7.1.1 · Firebase(Analytics · Remote Config) · minSdk 24 / target · compile 35 · Java 11 · AGP 8.7.3
+Kotlin 2.0.0 · Jetpack Compose(Material3, BOM 2024.04.01) · MVI(Action · State · Effect) · Hilt · Navigation Compose · Room 2.7.0 · DataStore · Retrofit · CameraX + ML Kit(QR) · AdMob · Play Billing 8.3.0 · Firebase(Analytics · Remote Config) · minSdk 24 / target · compile 36 · Java 11 · AGP 8.9.1
 
 ```
 presentation/   앱 · 화면(home · keyword · statistic · recode · qr · setting) · designsystem/common · 광고 · 결제 · 이벤트

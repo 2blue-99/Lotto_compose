@@ -1,7 +1,7 @@
 [versions]
 accompanistFlowlayout = "0.34.0"
 accompanistPermissions = "0.37.0"
-agp = "8.7.3"
+agp = "8.9.1"
 barcodeScanning = "17.3.0"
 cameraCamera2 = "1.4.2"
 cameraView = "1.4.2"
@@ -38,7 +38,7 @@ truthJava8Extension = "1.4.4"
 truthJava8ExtensionVersion = "1.4.4"
 truthVersion = "1.4.4"
 playServicesAds = "24.5.0"
-billing = "7.1.1"
+billing = "8.3.0"
 playReview = "2.0.2"
 gmsServices="4.4.3"
 crashlytics="3.0.5"
@@ -117,7 +117,7 @@ play-services-ads-api = { group = "com.google.android.gms", name = "play-service
 maps-compose = { module = "com.google.maps.android:maps-compose", version.ref = "mapsCompose" }
 maps-compose-utils = { module = "com.google.maps.android:maps-compose-utils", version.ref = "mapsCompose" }
 play-services-maps = { module = "com.google.android.gms:play-services-maps", version.ref = "playServicesMaps" }
-billing = { module = "com.android.billingclient:billing-ktx", version.ref = "billing" }
+billing = { module = "com.android.billingclient:billing", version.ref = "billing" }
 play-review = { module = "com.google.android.play:review-ktx", version.ref = "playReview" }
 
 

@@ -79,7 +79,8 @@ class BillingManager(private val activity: Activity) {
                     .build()
             )
         ).build()
-        client.queryProductDetailsAsync(params) { r, list ->
+        client.queryProductDetailsAsync(params) { r, found ->
+            val list = found.productDetailsList
             if (r.responseCode == BillingClient.BillingResponseCode.OK && list.isNotEmpty()) {
                 val flow = BillingFlowParams.newBuilder().setProductDetailsParamsList(
                     listOf(BillingFlowParams.ProductDetailsParams.newBuilder().setProductDetails(list[0]).build())

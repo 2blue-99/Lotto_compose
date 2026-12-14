@@ -30,6 +30,11 @@
             android:name="com.google.android.geo.API_KEY"
             android:value="${MAPS_API_KEY}" />
 
+        <!-- 큰 화면에서도 세로로만 쓴다. targetSdk 37부터는 듣지 않는다(0039) -->
+        <property
+            android:name="android.window.PROPERTY_COMPAT_ALLOW_RESTRICTED_RESIZABILITY"
+            android:value="true" />
+
         <!-- 화면 이벤트는 앱이 screen_view 로 직접 보낸다(0018) -->
         <meta-data
             android:name="google_analytics_automatic_screen_reporting_enabled"

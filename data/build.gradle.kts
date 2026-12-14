@@ -7,7 +7,7 @@ plugins {
 
 android {
     namespace = "com.lucky_lotto.data"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         minSdk = 24
