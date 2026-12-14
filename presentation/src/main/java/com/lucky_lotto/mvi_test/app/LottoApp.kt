@@ -4,6 +4,7 @@ import com.lucky_lotto.mvi_test.designsystem.component.dismissKeyboardOnOutsideT
 import com.lucky_lotto.mvi_test.designsystem.component.LocalTypingArea
 import com.lucky_lotto.mvi_test.designsystem.component.TypingArea
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.activity.compose.LocalActivity
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
@@ -16,7 +17,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -24,6 +29,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.lucky_lotto.mvi_test.ads.AdController
 import com.lucky_lotto.mvi_test.ads.LocalAds
@@ -46,6 +52,8 @@ import com.lucky_lotto.mvi_test.screen.settings.LicenseScreen
 import com.lucky_lotto.mvi_test.screen.settings.SettingsScreen
 import com.lucky_lotto.mvi_test.util.BillingManager
 import com.lucky_lotto.mvi_test.util.Intents
+import com.lucky_lotto.mvi_test.util.PlayReview
+import kotlinx.coroutines.delay
 
 val LocalBilling = androidx.compose.runtime.staticCompositionLocalOf<BillingManager?> { null }
 
@@ -63,6 +71,7 @@ fun LottoApp(viewModel: MainViewModel, ads: AdController, billing: BillingManage
 
     config?.let { ads.updateConfig(it.adShowProbability, it.adCooldownMinutes) }
     ScreenViewLogger(nav) { viewModel.screen(it) }
+    ReviewAfterDraw(nav, viewModel)
 
     val typing = remember { TypingArea() }
     val focus = LocalFocusManager.current
@@ -117,6 +126,23 @@ fun LottoApp(viewModel: MainViewModel, ads: AdController, billing: BillingManage
 /** 같은 화면을 두 번 쌓지 않는다(빠르게 두 번 누를 때) */
 fun NavHostController.navigateOnce(route: String) {
     if (currentDestination?.route != route) navigate(route) { launchSingleTop = true }
+}
+
+/** 추첨 화면에서 홈으로 돌아왔을 때, 추첨을 10번 채웠으면 평가 창을 한 번 요청한다(0038) */
+@Composable
+private fun ReviewAfterDraw(nav: NavHostController, viewModel: MainViewModel) {
+    val activity = LocalActivity.current ?: return
+    val entry by nav.currentBackStackEntryAsState()
+    val route = entry?.destination?.route
+    var last by rememberSaveable { mutableStateOf<String?>(null) }
+    LaunchedEffect(route) {
+        val from = last
+        last = route
+        if (route != Routes.HOME || (from != Routes.LUCKY && from != Routes.GOSU)) return@LaunchedEffect
+        // 화면이 다 넘어온 뒤에 띄운다. 그 사이 다른 화면으로 가면 하지 않는다
+        delay(LottoMotion.SCREEN_DELAY + LottoMotion.NORMAL + 300L)
+        if (viewModel.isReviewDue()) PlayReview.ask(activity) { viewModel.setReviewAsked() }
+    }
 }
 
 @Composable

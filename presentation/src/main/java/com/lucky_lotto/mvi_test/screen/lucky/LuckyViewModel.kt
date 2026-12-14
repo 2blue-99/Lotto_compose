@@ -123,6 +123,7 @@ class LuckyViewModel @Inject constructor(
     private fun finish() {
         drum.putBackAll()
         _ui.update { it.copy(phase = DrawPhase.Done, shown = List(5) { 6 }) }
+        viewModelScope.launch { user.addDraw() }
     }
 
     private fun setShown(i: Int, n: Int) = _ui.update { s -> s.copy(shown = s.shown.toMutableList().also { it[i] = n }) }

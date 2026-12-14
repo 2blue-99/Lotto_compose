@@ -26,7 +26,7 @@ sealed interface BillingState {
 }
 
 /**
- * 커피 후원(1,000원, 여러 번 살 수 있는 상품).
+ * 커피 후원(여러 번 살 수 있는 상품. 가격은 Play Console에서 정한다).
  * 2.0: 대기 결제도 완료되면 소진하고, 앱을 켤 때 처리 안 된 구매를 확인한다(ads-billing.md 3절).
  */
 class BillingManager(private val activity: Activity) {

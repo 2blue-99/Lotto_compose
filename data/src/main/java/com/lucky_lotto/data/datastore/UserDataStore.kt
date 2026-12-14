@@ -6,7 +6,11 @@ interface UserDataStore {
     val cameraAsked: Flow<Boolean>
     val gosuCondition: Flow<String>
     val lastRecommendDay: Flow<String>
+    val drawCount: Flow<Int>
+    val reviewAsked: Flow<Boolean>
     suspend fun setCameraAsked()
     suspend fun setGosuCondition(value: String)
     suspend fun setLastRecommendDay(day: String)
+    suspend fun addDraw()
+    suspend fun setReviewAsked()
 }

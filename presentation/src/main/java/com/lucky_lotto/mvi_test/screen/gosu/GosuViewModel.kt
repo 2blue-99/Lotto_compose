@@ -206,6 +206,7 @@ class GosuViewModel @Inject constructor(
                 delay(220)
             }
             _ui.update { it.copy(phase = DrawPhase.Done) }
+            user.addDraw()
         }
     }
 
@@ -219,6 +220,7 @@ class GosuViewModel @Inject constructor(
         analytics.log(AnalyticsEvent.DRAW_SKIP, typeParam)
         job?.cancel()
         _ui.update { it.copy(phase = DrawPhase.Done, wave = null, shown = List(5) { 6 }, hit = it.games[0].toSet()) }
+        viewModelScope.launch { user.addDraw() }
     }
 
     fun again() {

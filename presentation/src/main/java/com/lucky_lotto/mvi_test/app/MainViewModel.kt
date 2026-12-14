@@ -69,5 +69,9 @@ class MainViewModel @Inject constructor(
         _update.value = UpdatePopup.None
     }
 
+    /** 업데이트 팝업이 떠 있으면 평가 창을 겹쳐 띄우지 않는다(0038) */
+    suspend fun isReviewDue(): Boolean = _update.value is UpdatePopup.None && userRepository.isReviewDue()
+    suspend fun setReviewAsked() = userRepository.setReviewAsked()
+
     fun screen(name: String) = analytics.screen(name)
 }

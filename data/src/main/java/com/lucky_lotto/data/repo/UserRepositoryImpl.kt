@@ -4,6 +4,7 @@ import com.lucky_lotto.data.datastore.UserDataStore
 import com.lucky_lotto.data.local.dao.KeywordDao
 import com.lucky_lotto.data.local.entity.KeywordEntity
 import com.lucky_lotto.domain.lotto.GosuCondition
+import com.lucky_lotto.domain.lotto.ReviewRule
 import com.lucky_lotto.domain.model.Keyword
 import com.lucky_lotto.domain.repository.UserRepository
 import kotlinx.coroutines.flow.Flow
@@ -33,4 +34,8 @@ class UserRepositoryImpl @Inject constructor(
 
     override suspend fun lastRecommendDay(): String = userDataStore.lastRecommendDay.first()
     override suspend fun setLastRecommendDay(day: String) = userDataStore.setLastRecommendDay(day)
+
+    override suspend fun addDraw() = userDataStore.addDraw()
+    override suspend fun isReviewDue(): Boolean = ReviewRule.isDue(userDataStore.drawCount.first(), userDataStore.reviewAsked.first())
+    override suspend fun setReviewAsked() = userDataStore.setReviewAsked()
 }

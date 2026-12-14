@@ -30,7 +30,7 @@
   - ✅ 추첨 기록 — [record.html](record.html) (원본 `mockups/16-record-v2.html`, 2026-12-13 확정)
     - 별도 화면 없음. 홈의 기록을 누르면 그 자리에서 다섯 게임 + [복사] [공유] [삭제]. 삭제는 확인 창. 비어 있으면 빈 용지 + 추첨 버튼 두 개.
   - ✅ 설정 — [settings.html](settings.html) (원본 `mockups/18-settings-v1.html`, 2026-12-13 확정)
-    - 커피 후원 상자 + 「도움」 · 「앱 정보」 두 묶음, 한 줄 68px · 글자 18px. 후원 감사는 가운데 창.
+    - 크림색 커피 상자([0036](../decisions/0036-settings-coffee-card.md), settings.html의 초록 상자를 대신함) + 「도움」 · 「앱 정보」 두 묶음, 한 줄 68px · 글자 18px. 후원 감사는 가운데 창.
   - ✅ 1등 판매점 지도 — [winner-map.html](winner-map.html) (원본 `mockups/19-winner-map-v1.html`, 2026-12-13 확정)
     - 큰 화살표로 회차 넘기기, 지도 핀 + 「N곳」 묶음, 판매점을 누르면 그곳으로 다가가고 [길찾기]. 지도 그림은 자리만 표시(실제로는 구글 지도).
   - ✅ QR 당첨 확인 · 업데이트 팝업 — [qr-update.html](qr-update.html) (원본 `mockups/22-qr-update-v1.html`, 2026-12-13 확정, B안)

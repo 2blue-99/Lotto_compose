@@ -21,4 +21,10 @@ interface UserRepository {
     /** 권장 업데이트 팝업을 마지막으로 띄운 날 "yyyy-MM-dd" */
     suspend fun lastRecommendDay(): String
     suspend fun setLastRecommendDay(day: String)
+
+    /** 끝까지 나온 추첨 횟수를 1 더한다(0038) */
+    suspend fun addDraw()
+    /** 평가 창을 요청할 때인지 */
+    suspend fun isReviewDue(): Boolean
+    suspend fun setReviewAsked()
 }

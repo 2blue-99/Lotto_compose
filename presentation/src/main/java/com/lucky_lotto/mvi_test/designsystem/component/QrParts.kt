@@ -65,7 +65,7 @@ fun QrResultHead(caption: String, title: String, detail: String, highlight: Bool
         modifier
             .fillMaxWidth()
             .clip(LottoRadius.Dialog)
-            .background(if (highlight) Brush.linearGradient(listOf(LottoColor.CoffeeTop, LottoColor.StageTop)) else Brush.linearGradient(listOf(LottoColor.Paper, LottoColor.Paper)))
+            .background(if (highlight) Brush.linearGradient(listOf(LottoColor.MintTop, LottoColor.StageTop)) else Brush.linearGradient(listOf(LottoColor.Paper, LottoColor.Paper)))
             .padding(horizontal = LottoSpace.XXL, vertical = LottoSpace.XXXL),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {

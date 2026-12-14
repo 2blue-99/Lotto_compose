@@ -135,6 +135,9 @@ dependencies {
     // Google Play Billing
     implementation(libs.billing)
 
+    // Google Play 평가 창(0038)
+    implementation(libs.play.review)
+
     implementation(platform("com.google.firebase:firebase-bom:34.0.0"))
     implementation("com.google.firebase:firebase-analytics")
     implementation("com.google.firebase:firebase-crashlytics")

@@ -21,8 +21,11 @@ object LottoColor {
     val HomeGlow = Color(0xFF96F0BE)
     val StageTop = Color(0xFFE6F4EC)
     val StageBottom = Color(0xFFEFF8F3)
-    val CoffeeTop = Color(0xFFDDF3E6)
-    val CoffeeBottom = Color(0xFFC4E8D3)
+    val MintTop = Color(0xFFDDF3E6)
+    /** 설정 커피 상자의 크림색 */
+    val CoffeeTop = Color(0xFFFFF5E0)
+    val CoffeeBottom = Color(0xFFFCE6BF)
+    val CoffeeShadow = Color(0x8C78551E)
     val DotOff = Color(0xFFC3D9CC)
 
     // 글자 · 바탕

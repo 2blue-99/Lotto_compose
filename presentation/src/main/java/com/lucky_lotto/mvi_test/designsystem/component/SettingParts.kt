@@ -1,6 +1,7 @@
 package com.lucky_lotto.mvi_test.designsystem.component
 
 import androidx.annotation.DrawableRes
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -42,22 +43,25 @@ fun IconTile(@DrawableRes icon: Int, modifier: Modifier = Modifier, size: androi
     }
 }
 
-/** 설정 맨 위 커피 후원 상자 */
+/** 설정 맨 위 커피 후원 상자. 이 화면에서 혼자 따뜻한 색이라 눈에 띈다 */
 @Composable
 fun CoffeeCard(onClick: () -> Unit, busy: Boolean, modifier: Modifier = Modifier) {
     Column(
         modifier
             .fillMaxWidth()
-            // 회색 바탕과 확실히 나뉘도록 그림자와 진한 초록 바탕을 준다
-            .shadow(10.dp, LottoRadius.Dialog, ambientColor = LottoColor.GreenShadow, spotColor = LottoColor.GreenShadow)
+            .shadow(10.dp, LottoRadius.Dialog, ambientColor = LottoColor.CoffeeShadow, spotColor = LottoColor.CoffeeShadow)
             .clip(LottoRadius.Dialog)
             .background(Brush.linearGradient(listOf(LottoColor.CoffeeTop, LottoColor.CoffeeBottom)))
-            .padding(start = LottoSpace.XXL, end = LottoSpace.XXL, top = LottoSpace.XXXL, bottom = LottoSpace.XXL),
+            .padding(LottoSpace.XXL),
     ) {
-        IconTile(R.drawable.ic_cup, light = true)
-        Text("개발자에게 커피 한 잔", style = LottoType.TitleS.copy(fontSize = LottoType.TitleM.fontSize * 0.96f), color = LottoColor.Ink, modifier = Modifier.padding(top = LottoSpace.M, bottom = LottoSpace.XS))
-        Text("앱이 도움이 되셨다면 커피 한 잔으로 응원해 주세요. 광고는 그대로입니다.", style = LottoType.Body, color = LottoColor.Ink2, modifier = Modifier.padding(bottom = LottoSpace.L))
-        LottoButton(if (busy) "결제 창을 여는 중" else "1,000원 후원하기", onClick, Modifier.fillMaxWidth(), height = LottoSize.Button, textStyle = LottoType.Headline, shape = LottoRadius.L, enabled = !busy)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Image(painterResource(R.drawable.art_coffee), null, Modifier.size(70.dp))
+            Column(Modifier.padding(start = LottoSpace.L)) {
+                Text("개발자에게 커피 한 잔", style = LottoType.TitleM, color = LottoColor.Ink)
+                Text("앱이 도움이 되셨다면\n커피 한 잔으로 응원해 주세요", style = LottoType.BodyS, color = LottoColor.Ink2, modifier = Modifier.padding(top = LottoSpace.XS))
+            }
+        }
+        LottoButton(if (busy) "결제 창을 여는 중" else "후원하기", onClick, Modifier.fillMaxWidth().padding(top = LottoSpace.XL), height = LottoSize.Button, textStyle = LottoType.Headline, shape = LottoRadius.L, enabled = !busy)
     }
 }
 
