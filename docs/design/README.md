@@ -8,6 +8,9 @@
     - 위: 연한 초록 바탕에 회차 티켓 카드. 옆으로 밀어 회차를 넘기고, 양옆 회차 카드가 살짝 보인다.
     - 가운데: 회색 버튼 세 칸(행운 추첨 · 통계 추첨 · 1등 지도).
     - 아래: 추첨 기록(로또 용지 모양). 「전체 보기」는 없다.
+    - ⚠️ [0022](../decisions/0022-home-desk-and-torn-slip.md)로 바뀐 점: 아래쪽 바탕은 연회색, 버튼과 용지는 흰색, 용지는 위아래를 뜯어낸 모양 → [home-slip.html](home-slip.html)의 A안(원본 `mockups/28-home-slip-v1.html`, 2026-12-14 확정).
+    - ⚠️ [0024](../decisions/0024-record-tags-and-year.md)로 바뀐 점: 고수 추첨 기록의 조건은 태그, 작년 기록은 연도 표시 → [record-cases.html](record-cases.html)(원본 `mockups/30-record-cases.html`).
+    - ⚠️ [0026](../decisions/0026-bigger-home-card-and-clear-dock.md)로 바뀐 점: 회차 카드를 키움(고수 추첨 세 곳도 함께) → [home-card-and-gosu.html](home-card-and-gosu.html)(원본 `mockups/31-home-card-and-gosu.html`).
     - 위로 올리면 회차 카드가 사라지고 「회차 + 작은 공」 한 줄만 남는다. 누르면 맨 위로 돌아간다.
   - ✅ 행운 추첨 — [lucky-draw.html](lucky-draw.html) (원본 `mockups/17-lucky-draw-v1.html`, 추첨기 움직임은 `mockups/05-drum-physics-v1.html`, 2026-12-13 확정)
     - 추첨기 아래 큰 키워드 입력칸, 「최근」 칩(× 지움) · 「추천」 칩 5개. 추첨 중에는 입력칸 · 칩이 사라지고 [건너뛰기]만. 끝나면 확정한 결과 모양.

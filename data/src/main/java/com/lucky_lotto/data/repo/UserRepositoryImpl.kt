@@ -3,42 +3,34 @@ package com.lucky_lotto.data.repo
 import com.lucky_lotto.data.datastore.UserDataStore
 import com.lucky_lotto.data.local.dao.KeywordDao
 import com.lucky_lotto.data.local.entity.KeywordEntity
+import com.lucky_lotto.domain.lotto.GosuCondition
 import com.lucky_lotto.domain.model.Keyword
 import com.lucky_lotto.domain.repository.UserRepository
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 
 class UserRepositoryImpl @Inject constructor(
     private val keywordDao: KeywordDao,
-    private val userDataStore: UserDataStore
-): UserRepository {
-    override fun getKeywordList(): Flow<List<Keyword>> {
-        return keywordDao.getKeywordList().map { it.map { it.toDomain() } }
-    }
+    private val userDataStore: UserDataStore,
+) : UserRepository {
+    override fun keywords(): Flow<List<Keyword>> = keywordDao.observeAll().map { list -> list.map { it.toDomain() } }
 
-    override val isRequireCameraPermission: Flow<Boolean> =
-        userDataStore.isRequireCameraPermission
-
-    override val isFirstRandomScreen: Flow<Boolean> =
-        userDataStore.isFirstRandomScreen
-
-
-
-
+    /** 처음 써 보는 키워드만 저장한다 */
     override suspend fun addKeyword(title: String) {
-        return keywordDao.upsertKeyword(KeywordEntity(id =  0, title = title))
+        val t = title.trim()
+        if (t.isNotEmpty() && keywordDao.count(t) == 0) keywordDao.insert(KeywordEntity(id = 0, title = t))
     }
 
-    override suspend fun deleteKeyword(targetId: Int) {
-        return keywordDao.deleteKeyword(targetId)
-    }
+    override suspend fun deleteKeyword(id: Int) = keywordDao.delete(id)
 
-    override suspend fun setRequireCameraPermission(state: Boolean) {
-        return userDataStore.setRequireCameraPermission(state)
-    }
+    override val gosuCondition: Flow<GosuCondition> = userDataStore.gosuCondition.map { GosuCondition.decode(it) }
+    override suspend fun saveGosuCondition(condition: GosuCondition) = userDataStore.setGosuCondition(condition.encode())
 
-    override suspend fun setFirstRandomScreen(state: Boolean) {
-        return userDataStore.setFirstRandomScreen(state)
-    }
+    override val cameraAsked: Flow<Boolean> = userDataStore.cameraAsked
+    override suspend fun setCameraAsked() = userDataStore.setCameraAsked()
+
+    override suspend fun lastRecommendDay(): String = userDataStore.lastRecommendDay.first()
+    override suspend fun setLastRecommendDay(day: String) = userDataStore.setLastRecommendDay(day)
 }

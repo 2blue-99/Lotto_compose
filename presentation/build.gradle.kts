@@ -7,7 +7,7 @@ plugins {
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.hilt.android)
     id("com.google.gms.google-services")
-//    id("com.google.firebase.crashlytics")
+    alias(libs.plugins.firebase.crashlytics)
 }
 
 val properties = Properties()
@@ -21,13 +21,15 @@ android {
         applicationId = "com.lucky_lotto.mvi_test"
         minSdk = 24
         targetSdk = 35
-        versionCode = 11
-        versionName = "1.2"
+        versionCode = 12
+        versionName = "2.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         val nativeAppKey = properties.getProperty("AD_APPLICATION_ID") ?: ""
         manifestPlaceholders["AD_APPLICATION_ID"] = nativeAppKey
+        // 1등 지도(구글 지도) 키. 없으면 지도 칸만 비어 보인다(0015)
+        manifestPlaceholders["MAPS_API_KEY"] = properties.getProperty("MAPS_API_KEY") ?: ""
 
         buildConfigField("String", "DEVELOPER_EMAIL", properties.getProperty("DEVELOPER_EMAIL"))
     }
@@ -45,6 +47,8 @@ android {
             buildConfigField("String", "AD_FULL_PAGE_ID", properties.getProperty("AD_FULL_PAGE_ID"))
             buildConfigField("String", "AD_FULL_OPENING_ID", properties.getProperty("AD_FULL_OPENING_ID"))
 
+            // 크래시 수집은 운영 빌드에서만(operations.md 3절)
+            manifestPlaceholders["CRASHLYTICS_ENABLED"] = "true"
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
@@ -54,6 +58,7 @@ android {
         }
         debug {
             applicationIdSuffix = "dev"
+            manifestPlaceholders["CRASHLYTICS_ENABLED"] = "false"
 
             buildConfigField("String", "AD_BOTTOM_BANNER_ID", properties.getProperty("AD_TEST_BANNER_ID"))
             buildConfigField("String", "AD_DIALOG_BANNER_ID", properties.getProperty("AD_TEST_BANNER_ID"))
@@ -116,6 +121,7 @@ dependencies {
 
     implementation(libs.androidx.camera.camera2)
     implementation(libs.androidx.camera.view)
+    implementation(libs.androidx.camera.mlkit)
 
     // ML Kit Barcode Scanning
     implementation(libs.barcode.scanning)
@@ -131,6 +137,12 @@ dependencies {
 
     implementation(platform("com.google.firebase:firebase-bom:34.0.0"))
     implementation("com.google.firebase:firebase-analytics")
+    implementation("com.google.firebase:firebase-crashlytics")
+
+    // 1등 지도
+    implementation(libs.maps.compose)
+    implementation(libs.maps.compose.utils)
+    implementation(libs.play.services.maps)
 
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)

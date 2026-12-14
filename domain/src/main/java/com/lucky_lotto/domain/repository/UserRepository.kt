@@ -1,18 +1,24 @@
 package com.lucky_lotto.domain.repository
 
+import com.lucky_lotto.domain.lotto.GosuCondition
 import com.lucky_lotto.domain.model.Keyword
 import kotlinx.coroutines.flow.Flow
 
 interface UserRepository {
-    fun getKeywordList(): Flow<List<Keyword>>
-    val isRequireCameraPermission: Flow<Boolean>
-    val isFirstRandomScreen: Flow<Boolean>
-
+    /** 최근 키워드(최신순) */
+    fun keywords(): Flow<List<Keyword>>
     suspend fun addKeyword(title: String)
+    suspend fun deleteKeyword(id: Int)
 
-    suspend fun deleteKeyword(targetId: Int)
+    /** 고수 추첨 조건 기억(0016) */
+    val gosuCondition: Flow<GosuCondition>
+    suspend fun saveGosuCondition(condition: GosuCondition)
 
-    suspend fun setRequireCameraPermission(state: Boolean)
-    suspend fun setFirstRandomScreen(state: Boolean)
+    /** 카메라 권한을 한 번이라도 물었는지 */
+    val cameraAsked: Flow<Boolean>
+    suspend fun setCameraAsked()
 
+    /** 권장 업데이트 팝업을 마지막으로 띄운 날 "yyyy-MM-dd" */
+    suspend fun lastRecommendDay(): String
+    suspend fun setLastRecommendDay(day: String)
 }

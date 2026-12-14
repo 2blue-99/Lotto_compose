@@ -18,5 +18,6 @@ object RoomModule {
     fun provideDatabase(@ApplicationContext context: Context): AppDatabase =
         Room.databaseBuilder(context, AppDatabase::class.java, "database-lotto")
             .createFromAsset("lotto_round.db")
+            .addMigrations(AppDatabase.MIGRATION_1_2)
             .build()
 }

@@ -1,18 +1,17 @@
 package com.lucky_lotto.data.local.entity
 
 import androidx.room.Entity
+import androidx.room.Index
 import androidx.room.PrimaryKey
-import com.lucky_lotto.data.util.Utils.toKoreanAmount
-import com.lucky_lotto.data.util.Utils.formatDate
-import com.lucky_lotto.domain.model.LottoRound
+import com.lucky_lotto.domain.lotto.Round
 
-
-@Entity(tableName = "lotto_round")
+/** 회차. DB v2 부터 회차 번호가 고유 키(같은 회차가 두 줄 생기지 않음, 0009) */
+@Entity(tableName = "lotto_round", indices = [Index(value = ["drawNumber"], unique = true)])
 data class LottoRoundEntity(
     @PrimaryKey(autoGenerate = true)
     val id: Int,
     val drawNumber: Int, // 회차 번호
-    val drawDate: String, // 추첨일
+    val drawDate: String, // 추첨일 yyyy-MM-dd
     val totalSellAmount: Long, // 총 판매 금액
     val firstWinTotalAmount: Long, // 1등 총 당첨금
     val firstWinCount: Int, // 1등 당첨자 수
@@ -25,19 +24,16 @@ data class LottoRoundEntity(
     val drwtNo6: Int,
     val bnusNo: Int,
 ) {
-    fun toDomain(): LottoRound = LottoRound(
-        drawNumber.toString(),
-        drawDate.formatDate(),
-        totalSellAmount.toKoreanAmount(),
-        firstWinTotalAmount.toKoreanAmount(),
-        firstWinCount.toString(),
-        firstWinPerAmount.toKoreanAmount(),
-        drwtNo1.toString(),
-        drwtNo2.toString(),
-        drwtNo3.toString(),
-        drwtNo4.toString(),
-        drwtNo5.toString(),
-        drwtNo6.toString(),
-        bnusNo.toString()
+    val numbers: List<Int> get() = listOf(drwtNo1, drwtNo2, drwtNo3, drwtNo4, drwtNo5, drwtNo6).sorted()
+
+    fun toDomain(): Round = Round(
+        no = drawNumber,
+        date = drawDate,
+        numbers = numbers,
+        bonus = bnusNo,
+        totalSales = totalSellAmount,
+        firstPrizeTotal = firstWinTotalAmount,
+        firstWinners = firstWinCount,
+        firstPrizeEach = firstWinPerAmount,
     )
 }

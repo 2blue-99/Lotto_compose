@@ -2,7 +2,7 @@ package com.lucky_lotto.data.repo
 
 import android.content.Context
 import com.lucky_lotto.data.remote.datasource.RemoteConfigDataSource
-import com.lucky_lotto.data.util.Utils.isUpdateRequired
+import com.lucky_lotto.domain.lotto.AppVersion
 import com.lucky_lotto.domain.model.RemoteConfig
 import com.lucky_lotto.domain.repository.RemoteConfigRepository
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -24,12 +24,11 @@ class RemoteConfigRepositoryImpl @Inject constructor(
 
     override fun getConfig(): RemoteConfig {
         val appVersion = context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: ""
-        val forceVersion = remoteConfigDataSource.getForceUpdateVersion()
-        val isUpdateRequired = isUpdateRequired(appVersion, forceVersion)
         return RemoteConfig(
             adShowProbability = remoteConfigDataSource.getAdShowProbability(),
             adCooldownMinutes = remoteConfigDataSource.getAdCooldownMinutes(),
-            isRequestUpdate = isUpdateRequired,
+            forcedUpdate = AppVersion.isLower(appVersion, remoteConfigDataSource.getForceUpdateVersion()),
+            recommendUpdate = AppVersion.isLower(appVersion, remoteConfigDataSource.getRecommendUpdateVersion()),
             fetchNote = remoteConfigDataSource.getFetchNote(),
         )
     }

@@ -2,135 +2,100 @@ package com.lucky_lotto.data.repo
 
 import com.lucky_lotto.data.local.dao.LottoRecodeDao
 import com.lucky_lotto.data.local.dao.LottoRoundDao
+import com.lucky_lotto.data.local.entity.LottoRecodeEntity
 import com.lucky_lotto.data.local.entity.LottoRoundEntity
 import com.lucky_lotto.data.remote.datasource.LottoDataSourceImpl
-import com.lucky_lotto.data.util.Mapper.toLottoRecodeReEntity
-import com.lucky_lotto.data.util.Utils.getWeekCountBetweenTargetDate
-import com.lucky_lotto.data.util.Utils.makeRecodeGroup
-import com.lucky_lotto.data.util.Utils.makeStatisticItem
-import com.lucky_lotto.domain.model.LottoItem
-import com.lucky_lotto.domain.model.LottoRecode
-import com.lucky_lotto.domain.model.LottoRound
-import com.lucky_lotto.domain.model.StatisticItem
+import com.lucky_lotto.data.util.Utils.toRecords
+import com.lucky_lotto.domain.lotto.DrawKind
+import com.lucky_lotto.domain.lotto.DrawRecord
+import com.lucky_lotto.domain.lotto.LottoMath
+import com.lucky_lotto.domain.lotto.NumberCounts
+import com.lucky_lotto.domain.lotto.Round
+import com.lucky_lotto.domain.lotto.RoundCalendar
 import com.lucky_lotto.domain.repository.LottoRepository
 import com.lucky_lotto.domain.type.RangeType
 import com.lucky_lotto.domain.util.APIResponseState
-import com.lucky_lotto.domain.util.CommonUtils.currentDateTimeString
-import com.lucky_lotto.domain.util.CommonUtils.getPastDate
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import timber.log.Timber
 import javax.inject.Inject
+import javax.inject.Singleton
 
+@Singleton
 class LottoRepositoryImpl @Inject constructor(
     private val lottoRoundDao: LottoRoundDao,
     private val lottoRecodeDao: LottoRecodeDao,
-    private val lottoDataSource: LottoDataSourceImpl
-): LottoRepository {
+    private val lottoDataSource: LottoDataSourceImpl,
+) : LottoRepository {
+    private val updateLock = Mutex()
 
-    override fun getLottoRoundDao(): Flow<List<LottoRound>> {
-        return lottoRoundDao.getLottoRoundDao().map { it.map { it.toDomain() } }
-    }
-
-    override suspend fun getRangeStatistic(range: RangeType): List<StatisticItem> {
-        // 해당 범위의 로또 정보 가져오기
-        val targetMonth = getPastDate(range.monthValue)
-
-        // 범위에 해당하는 로또 회차 리스트
-        val roundRangeList = lottoRoundDao.getRangeLottoRoundDao(targetMonth)
-
-        // 가공해서 List<StatisticItem> 로 만들기
-        return roundRangeList.makeStatisticItem()
-    }
+    override fun rounds(): Flow<List<Round>> = lottoRoundDao.observeAll().map { list -> list.map { it.toDomain() } }
 
     /**
-     * 로또 회차 정보 업데이트
-     *
-     * @return True : 업데이트 정상 완료
-     * @return False : 업데이트할 필요 없음
+     * 빠진 회차를 받는다. 최신 회차는 한국 시간 기준(0016), 저장된 회차는 회차 번호로 판단(0009).
      */
-    override suspend fun updateLottoRound(): Boolean {
-        // 로컬 가장 최근 추첨 회차
-        val localLatestRound = lottoRoundDao.getLastDrawNumber()
-        Timber.d("localLatestRound : $localLatestRound")
-
-        val differenceWeek = getWeekCountBetweenTargetDate()
-        // 실제 최근 추첨 회차 예상치
-        val targetLatestRound = differenceWeek + 1 // 추첨일 기준, 1회차부터 시작했기 때문
-        Timber.d("remoteLatestRound : $targetLatestRound")
-
-        // 최신 상태이므로 return
-        if(localLatestRound == targetLatestRound){
-            Timber.d("최신 상태")
-            return true
-        }
-
-        // 로컬과 최신 데이터 회차 차이 계산
-        val targetRounds = (localLatestRound+1..targetLatestRound).toMutableList()
-        Timber.d("targetRounds : $targetRounds")
-
-        // API 응답 리스트
-        val resultList = mutableListOf<LottoRoundEntity>()
-        try {
-            while(targetRounds.isNotEmpty()) {
-                val round = targetRounds.removeAt(0)
-                val targetRound = if(round < targetLatestRound-5) round+5 else round
-                val response = lottoDataSource.requestLottoData(targetRound.toString())
-                when(response){
-                    is APIResponseState.Success -> {
-                        // 변환
-                        val roundList = response.body
-
-                        // targetRounds에 존재하는 회차 정보만 선별
-                        val filteredList = roundList.filter {
-                            it.drawNumber == round || targetRounds.contains(it.drawNumber)
-                        }.map {
-                            it.toLottoRoundEntity()
-                        }.reversed().toMutableList()
-
-                        // 리스트에 저장
-                        resultList.addAll(filteredList)
-
-                        // 선별 후 targetRounds 에서 제거
-                        filteredList
-                            .map { it.drawNumber }
-                            .onEach {
-                                targetRounds.remove(it)
-                            }
-                    }
-                    else -> {
-                        throw Exception("Err : $response")
+    override suspend fun updateRounds(): Result<Unit> = updateLock.withLock {
+        runCatching {
+            val latest = RoundCalendar.latestRound()
+            val have = lottoRoundDao.numbers().toHashSet()
+            val missing = (1..latest).filter { it !in have }.toMutableList()
+            Timber.d("빠진 회차 ${missing.size}개, 최신 $latest")
+            val received = mutableListOf<LottoRoundEntity>()
+            try {
+                while (missing.isNotEmpty()) {
+                    val round = missing.first()
+                    // 5회 이상 밀렸으면 한 번에 앞뒤 회차를 함께 받는다(1.2와 같음)
+                    val target = if (round + 5 <= latest) round + 5 else round
+                    when (val res = lottoDataSource.requestLottoData(target.toString())) {
+                        is APIResponseState.Success -> {
+                            val got = res.body.filter { it.drawNumber in missing }.map { it.toLottoRoundEntity() }
+                            received += got
+                            missing.removeAll(got.map { it.drawNumber }.toSet())
+                            // 응답에 없으면 이번에는 건너뛴다(다음 실행 때 다시 받음)
+                            missing.remove(round)
+                        }
+                        else -> error("회차 받기 실패: $res")
                     }
                 }
+            } finally {
+                if (received.isNotEmpty()) lottoRoundDao.upsert(received)
             }
-        } catch (e: Exception){
-            throw Exception("Err : $e")
-        } finally {
-            // 회차 정보 저장
-            if(resultList.isNotEmpty()){
-                lottoRoundDao.upsertLotto(resultList)
-                Timber.d("resultList : $resultList")
-            }
-        }
-        return true
+        }.onFailure { Timber.e(it) }
     }
 
+    override suspend fun round(no: Int): Round? = lottoRoundDao.byNumber(no)?.toDomain()
 
-
-    override fun getLottoRecodeDao(): Flow<List<LottoRecode>> {
-        return lottoRecodeDao.getLottoRecodeDao().map { it.makeRecodeGroup() }
+    override suspend fun numberCounts(range: RangeType): NumberCounts {
+        val list = lottoRoundDao.since(RoundCalendar.monthsAgo(range.monthValue))
+        val counts = IntArray(LottoMath.MAX)
+        list.forEach { r -> r.numbers.forEach { counts[it - 1]++ } }
+        return NumberCounts(counts.toList(), list.size)
     }
 
-    override suspend fun insertLottoRecodeDao(drawType: String, drawData: String, list:List<LottoItem>) {
-        val currentTime = currentDateTimeString()
-        return lottoRecodeDao.upsertRecodeList(list.map { it.toLottoRecodeReEntity(drawType, drawData, currentTime) })
+    override suspend fun allWinningNumbers(): List<List<Int>> = lottoRoundDao.all().map { it.numbers }
+
+    override fun records(): Flow<List<DrawRecord>> = lottoRecodeDao.observeAll().map { it.toRecords() }
+
+    override suspend fun saveRecord(kind: DrawKind, label: String, games: List<List<Int>>) {
+        val time = RoundCalendar.recordTime()
+        lottoRecodeDao.insert(games.mapIndexed { i, g ->
+            val s = LottoMath.stats(g)
+            LottoRecodeEntity(
+                id = 0,
+                drawType = kind.dbValue,
+                drawData = label,
+                saveDate = time,
+                sequence = "ABCDE"[i].toString(),
+                sum = s.sum.toString(),
+                oddEndEvent = s.oddEvenText,
+                highEndLow = s.highLowText,
+                drwtNo1 = g[0].toString(), drwtNo2 = g[1].toString(), drwtNo3 = g[2].toString(),
+                drwtNo4 = g[3].toString(), drwtNo5 = g[4].toString(), drwtNo6 = g[5].toString(),
+            )
+        })
     }
 
-    override suspend fun deleteLottoRecodeDao(date: String) {
-        lottoRecodeDao.deleteRecodeList(date)
-    }
-
-//    override suspend fun updateLotto(data: LottoRecode) {
-//        lottoDao.upsertLotto(data.toEntity())
-//    }
+    override suspend fun deleteRecord(savedAt: String) = lottoRecodeDao.deleteGroup(savedAt)
 }

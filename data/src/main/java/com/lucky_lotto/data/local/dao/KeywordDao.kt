@@ -9,12 +9,16 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface KeywordDao {
-    @Query("Select * From keyword")
-    fun getKeywordList(): Flow<List<KeywordEntity>>
+    /** 최신순 */
+    @Query("SELECT * FROM keyword ORDER BY id DESC")
+    fun observeAll(): Flow<List<KeywordEntity>>
+
+    @Query("SELECT COUNT(*) FROM keyword WHERE title = :title")
+    suspend fun count(title: String): Int
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun upsertKeyword(lotto: KeywordEntity)
+    suspend fun insert(keyword: KeywordEntity)
 
-    @Query("Delete From keyword Where id = :targetId")
-    suspend fun deleteKeyword(targetId: Int)
+    @Query("DELETE FROM keyword WHERE id = :id")
+    suspend fun delete(id: Int)
 }

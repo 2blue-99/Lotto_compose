@@ -6,44 +6,38 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.lucky_lotto.mvi_test.ui.MyApp
-import com.lucky_lotto.mvi_test.ui.theme.MVI_TestTheme
+import com.lucky_lotto.mvi_test.ads.AdController
+import com.lucky_lotto.mvi_test.app.LottoApp
+import com.lucky_lotto.mvi_test.app.MainViewModel
+import com.lucky_lotto.mvi_test.designsystem.theme.LottoTheme
+import com.lucky_lotto.mvi_test.util.BillingManager
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
-
     private val viewModel: MainViewModel by viewModels()
+    private lateinit var ads: AdController
+    private lateinit var billing: BillingManager
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
-        // setContentView 이전에 호출 + light 로 설정
         enableEdgeToEdge(
-            statusBarStyle = SystemBarStyle.light(
-                Color.Transparent.toArgb(), Color.Transparent.toArgb()
-            ),
-            navigationBarStyle = SystemBarStyle.light(
-                Color.Transparent.toArgb(), Color.Transparent.toArgb()
-            )
+            statusBarStyle = SystemBarStyle.light(Color.Transparent.toArgb(), Color.Transparent.toArgb()),
+            navigationBarStyle = SystemBarStyle.light(Color.Transparent.toArgb(), Color.Transparent.toArgb()),
         )
-
+        ads = AdController(this, viewModel.analytics)
+        billing = BillingManager(this).also { it.checkUnfinished() }
         setContent {
-            MVI_TestTheme {
-                val requestUpdate by viewModel.requestUpdate.collectAsStateWithLifecycle()
-                val adConfig by viewModel.adConfig.collectAsStateWithLifecycle()
-                MyApp(
-                    activity = this,
-                    requestUpdate = requestUpdate,
-                    adConfig = adConfig
-                )
+            LottoTheme {
+                LottoApp(viewModel, ads, billing)
             }
         }
     }
 
-
+    override fun onDestroy() {
+        billing.endConnection()
+        super.onDestroy()
+    }
 }

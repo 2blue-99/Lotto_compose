@@ -1,0 +1,77 @@
+package com.lucky_lotto.mvi_test.designsystem.theme
+
+import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.Easing
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.unit.dp
+
+/** 간격 토큰 */
+object LottoSpace {
+    val XXS = 4.dp
+    val XS = 6.dp
+    val S = 8.dp
+    val SM = 10.dp
+    val M = 12.dp
+    val ML = 14.dp
+    val L = 16.dp
+    val XL = 18.dp
+    val XXL = 20.dp
+    val XXXL = 22.dp
+    val Huge = 28.dp
+}
+
+/** 크기 토큰 */
+object LottoSize {
+    val TopBar = 52.dp
+    val IconButton = 44.dp
+    val Icon = 23.dp
+    val Cta = 62.dp
+    val CtaSub = 118.dp
+    val Button = 56.dp
+    val ActionButton = 44.dp
+    val SettingRow = 68.dp
+    /** 기록 용지 머리 한 줄(그림 · 태그 · 날짜) */
+    val RecordHead = 28.dp
+    val ChipTall = 58.dp
+    val Chip = 48.dp
+    val KeywordChip = 42.dp
+    val Field = 60.dp
+    val BallResult = 36.dp
+    val BallCard = 30.dp
+    /** 홈 회차 카드의 공. 화면이 좁으면 카드 폭에 맞춰 이보다 작아진다(0026) */
+    val BallHome = 36.dp
+    val BallMini = 26.dp
+    val BallTop = 40.dp
+    val BallPad = 30.dp
+    val BallQr = 34.dp
+    val Drum = 196.dp
+    val Tile = 108.dp
+}
+
+/** 모서리 토큰 */
+object LottoRadius {
+    val Slip = RoundedCornerShape(4.dp)
+    val XS = RoundedCornerShape(7.dp)
+    val S = RoundedCornerShape(12.dp)
+    val M = RoundedCornerShape(14.dp)
+    val L = RoundedCornerShape(16.dp)
+    val XL = RoundedCornerShape(18.dp)
+    val Box = RoundedCornerShape(20.dp)
+    val Dialog = RoundedCornerShape(22.dp)
+    val Panel = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
+    val Sheet = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
+    val Pill = RoundedCornerShape(50)
+}
+
+/**
+ * 움직임 토큰(docs/design/motion.md). 0.2~0.4초, 같은 종류는 같은 시간 · 곡선.
+ */
+object LottoMotion {
+    const val FAST = 200
+    const val NORMAL = 300
+    const val SLOW = 400
+    const val MAP = 600
+    /** 결과 줄이 차례로 나오는 간격 */
+    const val ROW_STAGGER = 300L
+    val Standard: Easing = CubicBezierEasing(0.2f, 0.8f, 0.2f, 1f)
+}

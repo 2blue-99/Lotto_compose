@@ -17,3 +17,6 @@ kotlin {
 dependencies {
     implementation(libs.kotlinx.coroutines.core)
 }
+dependencies {
+    testImplementation(libs.junit)
+}

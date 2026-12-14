@@ -1,6 +1,7 @@
 package com.lucky_lotto.data.remote.di
 
 import com.lucky_lotto.data.remote.util.NetworkInterceptor
+import com.lucky_lotto.data.BuildConfig
 import com.google.gson.Gson
 import com.google.gson.GsonBuilder
 import dagger.Module
@@ -33,7 +34,10 @@ object RetrofitModule {
     fun provideOkHttpClient(interceptor: NetworkInterceptor): OkHttpClient {
         val timeOut = if (true) DEBUG_TIME_OUT else RELEASE_TIME_OUT
         val httpLoggingInterceptor =
-            HttpLoggingInterceptor().setLevel(HttpLoggingInterceptor.Level.BODY)
+            HttpLoggingInterceptor().setLevel(
+                // 운영 빌드에서는 통신 내용을 남기지 않는다(rounds.md ⚠️)
+                if (BuildConfig.DEBUG) HttpLoggingInterceptor.Level.BODY else HttpLoggingInterceptor.Level.NONE
+            )
 
         return OkHttpClient.Builder()
             .connectTimeout(timeOut, TimeUnit.MILLISECONDS)

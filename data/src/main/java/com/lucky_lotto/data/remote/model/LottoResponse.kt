@@ -1,10 +1,8 @@
 package com.lucky_lotto.data.remote.model
 
 import com.lucky_lotto.data.local.entity.LottoRoundEntity
-import com.lucky_lotto.data.util.Utils.toKoreanAmount
-import com.lucky_lotto.data.util.Utils.formatDate
-import com.lucky_lotto.domain.model.LottoRound
 import com.google.gson.annotations.SerializedName
+import com.lucky_lotto.domain.lotto.RoundCalendar
 
 data class LottoApiResponse(
     @SerializedName("resultCode")
@@ -62,29 +60,10 @@ data class LottoResponse(
     @SerializedName("bnsWnNo")
     val bnusNo: Int,
 ) {
-    fun toDomain(): LottoRound {
-        return LottoRound(
-            drawNumber.toString(),
-            drawDate.formatDate(),
-            totalSellAmount.toKoreanAmount(),
-            firstWinTotalAmount.toKoreanAmount(),
-            firstWinCount.toString(),
-            firstWinPerAmount.toKoreanAmount(),
-            drwtNo1.toString(),
-            drwtNo2.toString(),
-            drwtNo3.toString(),
-            drwtNo4.toString(),
-            drwtNo5.toString(),
-            drwtNo6.toString(),
-            bnusNo.toString()
-        )
-    }
-
     fun toLottoRoundEntity(): LottoRoundEntity {
         // DB 날짜 비교를 위해 "yyyy-MM-dd" 형식으로 정규화
         // 신 API: "20260321" → "2026-03-21" / 구 API: "2026-03-21" → 그대로
-        val normalizedDate = if (drawDate.contains("-")) drawDate
-            else "${drawDate.substring(0, 4)}-${drawDate.substring(4, 6)}-${drawDate.substring(6, 8)}"
+        val normalizedDate = RoundCalendar.normalize(drawDate)
         return LottoRoundEntity(
             id = 0,
             drawNumber = drawNumber,

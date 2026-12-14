@@ -42,6 +42,9 @@ billing = "7.1.1"
 gmsServices="4.4.3"
 crashlytics="3.0.5"
 firebaseConfigKtx = "23.0.1"
+mapsCompose = "4.4.1"
+playServicesMaps = "18.2.0"
+playServicesLocation = "21.3.0"
 
 
 
@@ -49,6 +52,7 @@ firebaseConfigKtx = "23.0.1"
 accompanist-flowlayout = { module = "com.google.accompanist:accompanist-flowlayout", version.ref = "accompanistFlowlayout" }
 accompanist-permissions = { module = "com.google.accompanist:accompanist-permissions", version.ref = "accompanistPermissions" }
 androidx-camera-view = { module = "androidx.camera:camera-view", version.ref = "cameraView" }
+androidx-camera-mlkit = { module = "androidx.camera:camera-mlkit-vision", version.ref = "cameraView" }
 androidx-camera-camera2 = { module = "androidx.camera:camera-camera2", version.ref = "cameraCamera2" }
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
 androidx-foundation = { module = "androidx.compose.foundation:foundation", version.ref = "foundation" }
@@ -109,6 +113,9 @@ truth = { module = "com.google.truth:truth", version.ref = "truth" }
 truth-java8-extension = { module = "com.google.truth.extensions:truth-java8-extension", version.ref = "truthJava8Extension" }
 play-services-ads = { module = "com.google.android.gms:play-services-ads", version.ref = "playServicesAds" }
 play-services-ads-api = { group = "com.google.android.gms", name = "play-services-ads-api", version.ref = "playServicesAds" }
+maps-compose = { module = "com.google.maps.android:maps-compose", version.ref = "mapsCompose" }
+maps-compose-utils = { module = "com.google.maps.android:maps-compose-utils", version.ref = "mapsCompose" }
+play-services-maps = { module = "com.google.android.gms:play-services-maps", version.ref = "playServicesMaps" }
 billing = { module = "com.android.billingclient:billing-ktx", version.ref = "billing" }
 
 

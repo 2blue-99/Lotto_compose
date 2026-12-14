@@ -10,14 +10,19 @@
         <key>ad_cooldown_minutes</key>
         <value>10</value>
     </entry>
-    <!-- 점검 모드 여부 -->
+    <!-- 앱 버전이 이보다 낮으면 강제 업데이트 팝업 (빈 값 = 띄우지 않음) -->
     <entry>
-        <key>is_maintenance_mode</key>
-        <value>"1.0"</value>
+        <key>forced_update_version</key>
+        <value></value>
     </entry>
-    <!-- 점검 메시지 -->
+    <!-- 강제 업데이트 팝업 내용 -->
     <entry>
-        <key>maintenance_message</key>
-        <value>""</value>
+        <key>fetch_note</key>
+        <value></value>
+    </entry>
+    <!-- 앱 버전이 이보다 낮으면 권장 업데이트 팝업, 하루 한 번 (빈 값 = 띄우지 않음) -->
+    <entry>
+        <key>recommend_update_version</key>
+        <value></value>
     </entry>
 </defaultsMap>

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>「연속 번호」가 뭔지 그림으로</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Pretendard,system-ui,sans-serif;background:#EAEEEC;color:#171C1A;padding:28px 20px 60px;letter-spacing:-.3px}
+main{max-width:720px;margin:auto}
+h1{font-size:25px;margin-bottom:18px}
+h2{font-size:19px;margin-bottom:16px}
+.card{background:#fff;border-radius:20px;padding:22px;margin-bottom:16px}
+svg{display:block;width:100%;height:auto}
+text{font-family:inherit}
+table{width:100%;border-collapse:collapse;font-size:16px}
+th{font-size:16px;padding:8px 4px 12px}
+td{border-top:1px solid #E3E7E5;padding:10px 4px;text-align:center;font-weight:700}
+td:first-child{text-align:left;width:47%}
+.o{color:#147A4A}.x{color:#B4BBB7}
+</style></head><body><main>
+<h1>「연속 번호」는 바로 옆에 붙은 번호입니다</h1>
+<div class="card"><h2>1. 번호를 한 줄로 세우면</h2><div id="a"></div></div>
+<div class="card"><h2>2. 방금 저장된 번호에서 세어 보면</h2><div id="b"></div></div>
+<div class="card"><h2>3. 조건을 고르면 이렇게 걸러집니다</h2><div id="c"></div></div>
+</main><script>
+const C=n=>n<=10?'#F7B500':n<=20?'#4FB6E8':n<=30?'#F7615E':n<=40?'#A3A8AD':'#9ECB2E';
+const ball=(x,y,r,n,off)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${off?'#EEF1EF':C(n)}"/><text x="${x}" y="${y+r*.34}" text-anchor="middle" font-size="${r*.95}" font-weight="800" fill="${off?'#A9B1AD':'#fff'}">${n}</text>`;
+// 1
+const xs=[12,13,14,15,16,17,18];
+document.getElementById('a').innerHTML=`<svg viewBox="0 0 660 190">
+<rect x="97" y="22" width="180" height="78" rx="39" fill="#EAF6EF" stroke="#1E9E62" stroke-width="3"/>
+${xs.map((n,i)=>ball(47+i*94,61,30,n,![13,14,18].includes(n))).join('')}
+<text x="188" y="136" text-anchor="middle" font-size="20" font-weight="800" fill="#147A4A">13과 14는 붙어 있음</text>
+<text x="188" y="162" text-anchor="middle" font-size="17" fill="#3E4743">연속 번호 1쌍</text>
+<text x="611" y="136" text-anchor="end" font-size="0"></text>
+<text x="600" y="136" text-anchor="middle" font-size="20" font-weight="800" fill="#717B76">18은 혼자</text>
+<text x="600" y="162" text-anchor="middle" font-size="17" fill="#717B76">연속 아님</text></svg>`.replace('x="97"','x="97"');
+// 2 · 휴대폰에 저장된 12.15 기록의 B · A · C
+const G=[['B',[13,16,19,21,36,44]],['A',[6,13,16,19,20,45]],['C',[13,15,16,19,20,32]]];
+const pairs=g=>g.slice(1).map((n,i)=>n-g[i]===1?i:-1).filter(i=>i>=0);
+document.getElementById('b').innerHTML=`<svg viewBox="0 0 660 258">${G.map(([k,g],r)=>{const y=42+r*86,p=pairs(g);return `<text x="8" y="${y+8}" font-size="22" font-weight="700" fill="#929A96">${k}</text>`
++p.map(i=>`<rect x="${70+i*72-33}" y="${y-33}" width="138" height="66" rx="33" fill="#EAF6EF" stroke="#1E9E62" stroke-width="3"/>`).join('')
++g.map((n,i)=>ball(70+i*72,y,26,n)).join('')
++`<text x="650" y="${y+9}" text-anchor="end" font-size="24" font-weight="800" fill="${p.length?'#147A4A':'#717B76'}">${p.length?p.length+'쌍':'없음'}</text>`}).join('')}</svg>`;
+// 3
+const small=g=>`<svg viewBox="0 0 300 50">${pairs(g).map(i=>`<rect x="${24+i*49-22}" y="3" width="93" height="44" rx="22" fill="#EAF6EF" stroke="#1E9E62" stroke-width="2.5"/>`).join('')}${g.map((n,i)=>ball(24+i*49,25,18,n)).join('')}</svg>`;
+document.getElementById('c').innerHTML=`<table><tr><th></th><th>없음</th><th>1쌍까지</th><th>2쌍까지</th></tr>${G.map(([k,g])=>`<tr><td>${small(g)}</td>${[0,1,2].map(m=>pairs(g).length<=m?'<td class="o">나옴</td>':'<td class="x">안 나옴</td>').join('')}</tr>`).join('')}</table>`;
+</script></body></html>

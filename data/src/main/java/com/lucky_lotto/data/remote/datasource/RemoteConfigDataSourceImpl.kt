@@ -26,6 +26,9 @@ class RemoteConfigDataSourceImpl @Inject constructor(
     override fun getForceUpdateVersion(): String =
         firebaseRemoteConfig.getString(KEY_FORCE_UPDATE_VERSION)
 
+    override fun getRecommendUpdateVersion(): String =
+        firebaseRemoteConfig.getString(KEY_RECOMMEND_UPDATE_VERSION)
+
     override fun getFetchNote(): String =
         firebaseRemoteConfig.getString(KEY_FETCH_NOTE)
 
@@ -34,5 +37,6 @@ class RemoteConfigDataSourceImpl @Inject constructor(
         const val KEY_AD_COOLDOWN_MINUTES = "ad_cooldown_minutes"
         const val KEY_FORCE_UPDATE_VERSION = "forced_update_version"
         const val KEY_FETCH_NOTE = "fetch_note"
+        const val KEY_RECOMMEND_UPDATE_VERSION = "recommend_update_version"
     }
 }

@@ -1,43 +1,31 @@
 package com.lucky_lotto.domain.repository
 
-import com.lucky_lotto.domain.model.LottoItem
-import com.lucky_lotto.domain.model.LottoRecode
-import com.lucky_lotto.domain.model.LottoRound
-import com.lucky_lotto.domain.model.StatisticItem
+import com.lucky_lotto.domain.lotto.DrawKind
+import com.lucky_lotto.domain.lotto.DrawRecord
+import com.lucky_lotto.domain.lotto.NumberCounts
+import com.lucky_lotto.domain.lotto.Round
 import com.lucky_lotto.domain.type.RangeType
 import kotlinx.coroutines.flow.Flow
 
 interface LottoRepository {
-    /**
-     * 로또 회차 정보
-     */
-    fun getLottoRoundDao(): Flow<List<LottoRound>>
-    /**
-     * 범위 기준 로또 회차 정보 -> 통계 데이터 변환
-     */
-    suspend fun getRangeStatistic(range: RangeType): List<StatisticItem>
+    /** 저장된 회차(회차 순서) */
+    fun rounds(): Flow<List<Round>>
 
-    /**
-     * 로또 회차 정보 업데이트 - API 조회
-     */
-    suspend fun updateLottoRound(): Boolean
+    /** 빠진 회차를 동행복권에서 받는다. 실패해도 알리지 않는다(0016) */
+    suspend fun updateRounds(): Result<Unit>
 
+    suspend fun round(no: Int): Round?
 
-    /**
-     * 저장 추천 리스트 조회
-     */
-    fun getLottoRecodeDao(): Flow<List<LottoRecode>>
-    /**
-     * 추첨 리스트 저장
-     *
-     * @param drawType : 추첨 방식
-     * @param drawData : 추첨 활용 정보 (키워드 or 필수 번호)
-     * @param drawData : 추첨 번호 리스트
-     */
-    suspend fun insertLottoRecodeDao(drawType: String, drawData: String, list:List<LottoItem>)
+    /** 기간 안 번호별 횟수(고수 추첨 그래프) */
+    suspend fun numberCounts(range: RangeType): NumberCounts
 
-    /**
-     * 로또 추첨 결과 삭제
-     */
-    suspend fun deleteLottoRecodeDao(date: String)
+    /** 1회~최신 당첨 번호 6개(「1등 최다」 계산) */
+    suspend fun allWinningNumbers(): List<List<Int>>
+
+    /** 추첨 기록(최신순) */
+    fun records(): Flow<List<DrawRecord>>
+
+    suspend fun saveRecord(kind: DrawKind, label: String, games: List<List<Int>>)
+
+    suspend fun deleteRecord(savedAt: String)
 }

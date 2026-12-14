@@ -1,24 +1,19 @@
 package com.lucky_lotto.domain.type
 
+/** 고수 추첨 막대그래프 기간 */
 enum class RangeType(
     val monthText: String,
     val monthValue: Int,
+    /** 이벤트 값 */
+    val eventValue: String,
 ) {
-    // 현재 순서 중요
-
-    TEN_YEAR("10년", 120),
-    THREE_YEAR("3년", 36),
-    ONE_YEAR("1년", 12),
-    SIX_MONTH("6개월", 6),
-    THREE_MONTH("3개월", 3);
-
-    fun findIndex(): Int {
-        return entries.indexOf(this)
-    }
+    THREE_MONTH("3개월", 3, "3m"),
+    SIX_MONTH("6개월", 6, "6m"),
+    ONE_YEAR("1년", 12, "1y"),
+    THREE_YEAR("3년", 36, "3y"),
+    TEN_YEAR("10년", 120, "10y");
 
     companion object {
-        fun toList(): List<RangeType>  {
-            return entries.toList()
-        }
+        val DEFAULT = ONE_YEAR
     }
 }

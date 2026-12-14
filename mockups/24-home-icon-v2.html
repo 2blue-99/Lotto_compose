@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>홈 묶음 다시 · 앱 아이콘 네잎클로버</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  :root{--g:#1E9E62;--g-deep:#147A4A;--g-soft:#EAF6EF;--stage:#EBF6F0;--ink:#171C1A;--ink2:#3E4743;--mute:#717B76;--faint:#A9B1AD;--paper:#F3F5F4;--line:#E3E7E5;
+    --mono:ui-monospace,"SF Mono",Consolas,"Roboto Mono",monospace}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Pretendard,system-ui,sans-serif;background:#DCE0DE;color:var(--ink);padding:32px 32px 90px;letter-spacing:-.25px;-webkit-font-smoothing:antialiased}
+  h1{font-size:22px;margin-bottom:6px} h2{font-size:19px;margin:44px 0 6px}
+  .lead{font-size:14px;color:var(--ink2);line-height:1.75;max-width:1150px;margin-bottom:18px}
+  .grid{display:flex;flex-wrap:wrap;gap:36px}
+  .ver{width:340px}
+  .vh{font-size:16px;font-weight:700;margin-bottom:12px}
+  .vh .d{display:block;font-size:13px;font-weight:400;color:var(--ink2);line-height:1.65;margin-top:4px;min-height:84px}
+  .rec{color:#fff;background:var(--g);font-size:12px;font-weight:700;border-radius:6px;padding:2px 7px;margin-left:6px;vertical-align:2px}
+  .phone{width:340px;height:700px;border:8px solid #0E100F;border-radius:36px;overflow:hidden;background:#fff;display:flex;flex-direction:column}
+  .bar{height:46px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 16px;font-weight:800;font-size:17px;background:var(--stage)}
+  .bar small{font-size:12px;font-weight:600;color:var(--ink2);display:flex;gap:12px}
+  .stage{background:var(--stage);padding:4px 30px 30px;flex:none}
+  .card{background:#fff;border-radius:18px;height:118px;box-shadow:0 10px 20px -12px rgba(20,90,55,.5);padding:12px 16px}
+  .card b{font-size:22px;font-weight:900}
+  .ball{border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:800;color:#fff;flex:none;
+    background-image:radial-gradient(circle at 33% 27%,rgba(255,255,255,.6) 0,rgba(255,255,255,.12) 26%,rgba(255,255,255,0) 44%)}
+  .balls{display:flex;gap:4px}
+  .sec{font-size:16px;font-weight:800;margin:0 0 10px 2px;display:flex;justify-content:space-between;align-items:baseline}
+  .sec span{font-size:12.5px;color:var(--mute);font-weight:500}
+  .mark{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex:none}
+  .mark svg{width:20px;height:20px;stroke:#fff;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .label{font-size:12.5px;color:var(--mute)}
+  .ico{background:#fff;border-radius:20px;padding:20px;display:flex;gap:22px;align-items:flex-end;justify-content:center}
+  .ico small{font-size:12px;color:var(--mute);display:block;text-align:center;margin-top:5px}
+  .wall{display:flex;gap:16px;background:linear-gradient(160deg,#3B4A6B,#6B5B7A);border-radius:20px;padding:18px;justify-content:center;margin-top:10px}
+  .wall div{display:flex;flex-direction:column;align-items:center;gap:5px;color:#fff;font-size:11px}
+</style>
+</head>
+<body>
+<h1>홈 묶음 다시 생각 · 앱 아이콘 네잎클로버</h1>
+<p class="lead">1번 목업이 어색했던 이유는, 상자를 하나 더 씌워 「구역」만 나눴을 뿐 <b>추첨 버튼과 기록 사이에 아무 연결이 없었기</b> 때문입니다. 이번 세 방향은 「뽑는 곳」과 「뽑은 번호」가 서로 이어져 보이게 하는 데 집중했습니다. 번호 · 금액은 예시 값입니다.</p>
+
+<h2>1. 홈 — 추첨 버튼과 추첨 기록 잇기</h2>
+<div class="grid" id="homes"></div>
+
+<h2>4. 앱 아이콘 — 연한 초록 바탕 + 네잎클로버</h2>
+<p class="lead">모두 연한 초록 바탕입니다. 큰 그림은 스토어, 작은 그림은 바탕화면(동그라미로 잘린 모양)이고, 맨 아래 어두운 띠는 실제 바탕화면에 놓였을 때의 모습입니다.</p>
+<div class="grid" id="icons"></div>
+
+<script>
+const BC=n=>n<=10?'#F7B500':n<=20?'#4FB6E8':n<=30?'#F7615E':n<=40?'#A3A8AD':'#9ECB2E';
+const ball=(n,s)=>`<span class="ball" style="width:${s}px;height:${s}px;font-size:${s*.42}px;background-color:${BC(n)}">${n}</span>`;
+const row=(ns,s)=>`<div class="balls">${ns.map(n=>ball(n,s)).join('')}</div>`;
+const DRUM='<svg viewBox="0 0 24 24"><circle cx="12" cy="10" r="7"/><path d="M9 20h6M12 17v3"/></svg>';
+const STAT='<svg viewBox="0 0 24 24"><path d="M5 20V12M12 20V5M19 20v-9"/></svg>';
+const MAP='<svg viewBox="0 0 24 24"><path d="M12 21s-6-5.5-6-10a6 6 0 0 1 12 0c0 4.5-6 10-6 10z"/><circle cx="12" cy="11" r="2"/></svg>';
+const TOPV=`<div class="bar">행운로또<small><span>QR</span><span>설정</span></small></div>
+ <div class="stage"><div class="card"><div style="display:flex;justify-content:space-between"><b>1254<span style="font-size:13px">회</span></b><span class="label">12월 12일</span></div>
+ <div style="display:flex;justify-content:center;margin-top:14px">${row([3,13,18,27,34,43],28)}</div></div></div>`;
+const G1=[8,10,17,19,21,41],G2=[3,4,11,28,35,40],G3=[2,13,20,24,28,39];
+
+const homes=[
+['A. 기록에 「어디서 뽑았는지」 표시 <span class="rec">추천</span>',
+ '타일과 기록에 같은 그림 · 같은 색 표시를 붙입니다. 행운 기록 왼쪽에는 행운 타일의 추첨기 그림이, 고수 기록에는 그래프 그림이 붙어 「이 버튼에서 나온 번호」로 읽힙니다. 기록도 타일과 같은 연회색 둥근 상자로 바꿔 재질을 맞추고, 번호는 작은 공으로 보여 줍니다.',
+ `${TOPV}<div style="padding:16px 14px;display:flex;flex-direction:column;gap:10px">
+  <div style="display:flex;gap:8px">
+   ${[['행운 추첨',DRUM,'var(--g)'],['고수 추첨',STAT,'#2F7FD0'],['1등 지도',MAP,'#E07A2E']].map(([t,i,c])=>`<div style="flex:1;background:var(--paper);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:14px;font-weight:800;font-size:15px"><div class="mark" style="background:${c}">${i}</div>${t}</div>`).join('')}
+  </div>
+  <div class="sec" style="margin-top:12px">내가 뽑은 번호<span>3건</span></div>
+  ${[['행운 · 행운 777',DRUM,'var(--g)',G1],['고수 · 넣을 13',STAT,'#2F7FD0',G3],['행운 · 2025 대박',DRUM,'var(--g)',G2]].map(([t,i,c,g])=>`
+  <div style="background:var(--paper);border-radius:16px;padding:12px;display:flex;gap:10px">
+   <div class="mark" style="background:${c};width:30px;height:30px;border-radius:9px">${i}</div>
+   <div style="flex:1"><div style="display:flex;justify-content:space-between;font-weight:700;font-size:14.5px;margin-bottom:7px">${t}<span class="label">12.14</span></div><div style="display:flex;flex-direction:column;gap:4px">${[g,G2,G1,G3,G2].map(x=>row(x,22)).join('')}</div></div>
+  </div>`).join('')}
+ </div>`],
+['B. 큰 단추 두 개 + 바로 밑에 최근 번호',
+ '「행운 추첨」 「고수 추첨」을 큰 가로 단추 두 개로 만들고, 각 단추 바로 아래에 그 방식으로 마지막에 뽑은 번호 한 줄을 붙입니다. 버튼과 결과가 한 덩어리입니다. 1등 지도는 위 제목줄 아이콘으로 옮기고, 전체 기록은 그 아래에 이어집니다.',
+ `${TOPV}<div style="padding:16px 14px;display:flex;flex-direction:column;gap:12px">
+  ${[['행운 추첨','키워드로 뽑기',DRUM,'var(--g)',G1,'행운 777'],['고수 추첨','조건 걸고 뽑기',STAT,'#2F7FD0',G3,'넣을 13']].map(([t,s,i,c,g,k])=>`
+  <div style="border:1.5px solid var(--line);border-radius:18px;overflow:hidden">
+   <div style="display:flex;align-items:center;gap:12px;padding:14px"><div class="mark" style="background:${c}">${i}</div><div style="flex:1"><div style="font-weight:800;font-size:17px">${t}</div><div class="label">${s}</div></div><span style="font-size:22px;color:var(--faint)">›</span></div>
+   <div style="background:var(--paper);padding:10px 14px"><div class="label" style="margin-bottom:6px">최근에 뽑은 번호 · ${k}</div>${row(g,24)}</div>
+  </div>`).join('')}
+  <div class="sec" style="margin-top:6px">추첨 기록 전체<span>3건</span></div>
+  <div style="background:var(--paper);border-radius:14px;height:70px"></div>
+ </div>`],
+['C. 기록이 비면 「뽑으러 가기」, 차면 기록이 주인공',
+ '타일은 위에 작게 한 줄(아이콘 + 글씨)로 줄이고, 아래를 기록이 넓게 씁니다. 기록 카드 맨 아래에 「같은 방식으로 다시 뽑기」 단추를 붙여, 기록에서 바로 추첨으로 이어집니다. 기록이 많은 분께 좋고, 처음 쓰는 분께는 타일이 작게 느껴질 수 있습니다.',
+ `${TOPV}<div style="padding:14px;display:flex;flex-direction:column;gap:10px">
+  <div style="display:flex;gap:6px">${[['행운',DRUM,'var(--g)'],['고수',STAT,'#2F7FD0'],['1등 지도',MAP,'#E07A2E']].map(([t,i,c])=>`<div style="flex:1;border:1.5px solid var(--line);border-radius:14px;height:50px;display:flex;align-items:center;justify-content:center;gap:6px;font-weight:800;font-size:14.5px"><div class="mark" style="background:${c};width:26px;height:26px;border-radius:8px">${i}</div>${t}</div>`).join('')}</div>
+  <div class="sec" style="margin-top:10px">내가 뽑은 번호<span>3건</span></div>
+  ${[['행운 · 행운 777',G1,'행운 추첨 다시 하기'],['고수 · 넣을 13',G3,'같은 조건으로 다시 뽑기']].map(([t,g,b])=>`
+  <div style="border:1.5px solid var(--line);border-radius:16px;padding:12px">
+   <div style="display:flex;justify-content:space-between;font-weight:700;font-size:14.5px;margin-bottom:8px">${t}<span class="label">12.14</span></div>
+   ${row(g,24)}<div style="margin-top:4px">${row(G2,24)}</div>
+   <div style="margin-top:10px;height:38px;border-radius:10px;background:var(--g-soft);color:var(--g-deep);font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center">${b}</div>
+  </div>`).join('')}
+ </div>`],
+];
+document.getElementById('homes').innerHTML=homes.map(([t,d,h])=>`<div class="ver"><div class="vh">${t}<span class="d">${d}</span></div><div class="phone">${h}</div></div>`).join('');
+
+// 네잎클로버 잎: 하트 모양, 끝이 가운데(0,0)를 향한다
+const leaf=(rot,color,s=1)=>`<path transform="rotate(${rot}) scale(${s})" d="M0 0 C-3 -6 -17 -9 -17 -21 C-17 -29 -7 -32 0 -24 C7 -32 17 -29 17 -21 C17 -9 3 -6 0 0Z" fill="${color}"/>`;
+const clover=(cols,cx=54,cy=50,s=1,stem='#147A4A')=>`<path d="M${cx} ${cy} q4 ${22*s} ${16*s} ${30*s}" stroke="${stem}" stroke-width="${5*s}" fill="none" stroke-linecap="round"/>
+ <g transform="translate(${cx} ${cy})">${[45,135,225,315].map((r,i)=>leaf(r,cols[i],s)).join('')}<circle r="${3*s}" fill="${stem}" opacity=".5"/></g>`;
+const BG='#DDF3E6';
+const icons=[
+ ['A. 진초록 네잎클로버 <span class="rec">추천</span>','가장 단순합니다. 바탕화면에서 작게 보여도 「행운」이 바로 읽히고, 앱 안 초록과 같은 색입니다.',
+  `<rect width="108" height="108" fill="${BG}"/>${clover(['#1E9E62','#1E9E62','#1E9E62','#1E9E62'])}`],
+ ['B. 잎 네 장이 로또 공 색','잎마다 로또 공 색(노랑 · 파랑 · 빨강 · 초록)을 입혀 「로또」 느낌을 더합니다. 대신 클로버로 바로 읽히는 힘은 조금 약합니다.',
+  `<rect width="108" height="108" fill="${BG}"/>${clover(['#F7B500','#4FB6E8','#F7615E','#1E9E62'])}`],
+ ['C. 클로버 가운데에 로또 공 하나','초록 클로버 가운데에 노란 공(7)을 둡니다. 「행운 + 로또」가 한 그림에 들어가지만 작게 보면 공 숫자는 안 읽힙니다.',
+  `<rect width="108" height="108" fill="${BG}"/>${clover(['#1E9E62','#1E9E62','#1E9E62','#1E9E62'],54,50,1.08)}<circle cx="54" cy="50" r="13" fill="#F7B500" stroke="#fff" stroke-width="2.5"/><text x="54" y="56" text-anchor="middle" font-family="Pretendard" font-weight="800" font-size="16" fill="#fff">7</text>`],
+ ['D. 흰 공 안에 클로버','연초록 바탕 위 흰 동그라미(로또 공)에 초록 클로버를 넣습니다. 바탕화면에서 테두리가 또렷하고 깔끔합니다.',
+  `<rect width="108" height="108" fill="${BG}"/><circle cx="54" cy="54" r="34" fill="#fff"/><circle cx="44" cy="42" r="8" fill="#fff"/>${clover(['#1E9E62','#1E9E62','#1E9E62','#1E9E62'],54,50,.72)}`],
+];
+document.getElementById('icons').innerHTML=icons.map(([t,d,svg])=>`<div class="ver"><div class="vh">${t}<span class="d" style="min-height:64px">${d}</span></div>
+ <div class="ico"><div><svg width="132" height="132" viewBox="0 0 108 108" style="border-radius:30px;box-shadow:0 6px 16px -6px rgba(0,0,0,.3)">${svg}</svg><small>스토어</small></div>
+  <div><svg width="56" height="56" viewBox="0 0 108 108" style="border-radius:50%;box-shadow:0 3px 8px -3px rgba(0,0,0,.3)">${svg}</svg><small>바탕화면</small></div></div>
+ <div class="wall">${['카카오톡','행운로또','카메라'].map((n,i)=>`<div>${i==1?`<svg width="46" height="46" viewBox="0 0 108 108" style="border-radius:50%">${svg}</svg>`:`<span style="width:46px;height:46px;border-radius:50%;background:${i?'#888':'#FEE500'};display:block"></span>`}${n}</div>`).join('')}</div></div>`).join('');
+</script>
+</body>
+</html>
