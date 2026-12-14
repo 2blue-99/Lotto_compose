@@ -26,7 +26,7 @@ object TextFormat {
             DrawKind.GOSU -> "[ 고수 조건 ]\n${recordTitle(kind, label)}"
         }
         val rows = games.joinToString("\n") { g -> g.joinToString(" ") { twoDigits(it) } }
-        return "\"행운 로또 추첨\" 결과입니다.\n\n$head\n\n[ 추첨 결과 ]\n$rows\n\n[ 무료 다운로드 ]\n\n" +
+        return "\"행운로또\" 결과입니다.\n\n$head\n\n[ 추첨 결과 ]\n$rows\n\n[ 무료 다운로드 ]\n\n" +
             "https://play.google.com/store/apps/details?id=$packageName"
     }
 }

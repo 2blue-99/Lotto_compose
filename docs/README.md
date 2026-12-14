@@ -6,7 +6,7 @@
 
 **"번호를 뽑고, 그 번호가 어떤 모양인지 본다."** — 행운(키워드) 추첨 · 통계 추첨(2.0: 고수 추첨)으로 로또 번호 5게임을 뽑고, 기록 · 공유하고, 회차 당첨 번호를 보는 안드로이드 앱.
 
-- **스토어**: 「행운 로또 추첨」 · 패키지 `com.lucky_lotto.mvi_test` · 개발자 블루코더 · 다운로드 100+.
+- **스토어**: 「행운 로또 추첨」(2.0.0 배포 때 「행운로또 - 특별한 추첨」으로 바꾼다 — [0032](decisions/0032-store-name.md)) · 패키지 `com.lucky_lotto.mvi_test` · 개발자 블루코더 · 다운로드 100+.
 - **현재 버전**: 1.2(versionCode 11, 2026-03-29 배포 — 2026-12-13 스토어에서 1.2 · 인앱 구매 표시 확인).
 - **다음**: **2.0.0 — UI/UX 개편 + 분석 지표 중심**([0004](decisions/0004-redesign-2-0-analysis-first.md) · 지표 9개 · 조건 7개 [0008](decisions/0008-analysis-indicators-and-conditions.md)). 1.2 문제는 모두 고친다([0009](decisions/0009-fix-1-2-issues-in-2-0.md), DB v1 → v2). 구매 연동은 넣지 않는다([0003](decisions/0003-no-purchase-link.md)).
 - **데이터**: 추첨 기록 · 키워드는 기기 안(Room). 회차 당첨 번호는 동행복권 사이트에서 받는다. 서버 · 로그인 없음. Firebase는 이벤트 · Remote Config만(크래시 수집은 2.0에서 켬).

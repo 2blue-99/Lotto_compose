@@ -15,7 +15,7 @@ object Intents {
     /** 복사. 안드로이드 13부터는 휴대폰이 직접 「복사됨」을 보여 주므로 true 를 돌려주지 않는다 */
     fun copy(context: Context, text: String): Boolean {
         val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-        cm.setPrimaryClip(ClipData.newPlainText("행운 로또 추첨", text))
+        cm.setPrimaryClip(ClipData.newPlainText("행운로또", text))
         return Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU
     }
 
