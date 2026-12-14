@@ -51,6 +51,9 @@ object LottoSize {
     val Map = 340.dp
     /** 1등 지도에서 회차를 넘기는 화살표 버튼(0035) */
     val RoundArrow = 46.dp
+    /** 위쪽 줄 물음표 원 · 설명 창의 순서 원(0040) */
+    val HelpCircle = 34.dp
+    val StepCircle = 32.dp
 }
 
 /** 모서리 토큰 */

@@ -84,6 +84,8 @@ class LuckyViewModel @Inject constructor(
         if (!drumTapped) { drumTapped = true; log(AnalyticsEvent.LUCKY_DRUM_TAP) }
     }
 
+    fun onHowOpen() = log(AnalyticsEvent.LUCKY_HOW_OPEN)
+
     /** 빈칸이면 false(안내는 화면이 띄움) */
     fun canStart(): Boolean {
         if (_ui.value.input.isBlank()) { log(AnalyticsEvent.LUCKY_EMPTY_KEYWORD); return false }

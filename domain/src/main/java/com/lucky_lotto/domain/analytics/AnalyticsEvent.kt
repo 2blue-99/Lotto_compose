@@ -39,6 +39,7 @@ object AnalyticsEvent {
     const val LUCKY_RECENT_CHIP_CLICK = "lucky_recent_chip_click"
     const val LUCKY_RECENT_CHIP_DELETE = "lucky_recent_chip_delete"
     const val LUCKY_SUGGEST_CHIP_CLICK = "lucky_suggest_chip_click"
+    const val LUCKY_HOW_OPEN = "lucky_how_open"
     const val LUCKY_EMPTY_KEYWORD = "lucky_empty_keyword"
     const val LUCKY_DRAW_START = "lucky_draw_start"
 

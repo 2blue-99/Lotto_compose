@@ -28,6 +28,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -47,7 +48,12 @@ import com.lucky_lotto.mvi_test.ads.LocalAds
 import com.lucky_lotto.mvi_test.designsystem.component.BottomPanel
 import com.lucky_lotto.mvi_test.designsystem.component.ButtonTone
 import com.lucky_lotto.mvi_test.designsystem.component.ChipGroupLabel
+import com.lucky_lotto.mvi_test.designsystem.component.DialogButton
 import com.lucky_lotto.mvi_test.designsystem.component.DrawMachine
+import com.lucky_lotto.mvi_test.designsystem.component.HelpButton
+import com.lucky_lotto.mvi_test.designsystem.component.HelpStep
+import com.lucky_lotto.mvi_test.designsystem.component.HelpSteps
+import com.lucky_lotto.mvi_test.designsystem.component.LottoDialog
 import com.lucky_lotto.mvi_test.designsystem.component.KeywordChip
 import com.lucky_lotto.mvi_test.designsystem.component.LocalToast
 import com.lucky_lotto.mvi_test.designsystem.component.LottoButton
@@ -78,6 +84,14 @@ private val Suggestions = listOf(
     "오늘의 행운" to R.drawable.mood_clover,
 )
 
+/** 추첨 원리 창(0040). 245,293 은 KeywordSeed 가 「우리 딸 생일」을 실제로 바꾼 값. 추첨 방식을 바꾸면 함께 고친다 */
+private const val HOW_TITLE = "행운 추첨의 원리"
+private val HowSteps = listOf(
+    HelpStep("키워드를 숫자로 바꿉니다", "우리 딸 생일 → 245,293"),
+    HelpStep("추첨하는 순간의 시간을 섞습니다", "245,293 + 오후 7시 22분 15초"),
+    HelpStep("섞은 숫자로 랜덤한 번호를 뽑습니다", "4, 13, 22, 27, 36, 41"),
+)
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun LuckyScreen(onBack: () -> Unit, viewModel: LuckyViewModel = hiltViewModel()) {
@@ -88,6 +102,7 @@ fun LuckyScreen(onBack: () -> Unit, viewModel: LuckyViewModel = hiltViewModel())
     val ads = LocalAds.current
     val focus = LocalFocusManager.current
     val scroll = rememberScrollState()
+    var showHow by rememberSaveable { mutableStateOf(false) }
     // 버튼을 누른 뒤 2초 동안은 다시 눌리지 않는다(draw.md 1절)
     var locked by remember { mutableStateOf(false) }
     LaunchedEffect(locked) { if (locked) { delay(2000); locked = false } }
@@ -108,7 +123,9 @@ fun LuckyScreen(onBack: () -> Unit, viewModel: LuckyViewModel = hiltViewModel())
     // 은은한 바탕과 클로버는 추첨 중에도 결과에서도 그대로 있다(0027)
     Box(Modifier.fillMaxSize().moodBackground().imePadding()) {
         Column(Modifier.fillMaxSize()) {
-            LottoTopBar("행운 추첨", onBack)
+            LottoTopBar("행운 추첨", onBack) {
+                HelpButton(HOW_TITLE, { focus.clearFocus(); viewModel.onHowOpen(); showHow = true })
+            }
             Column(Modifier.weight(1f).verticalScroll(scroll), horizontalAlignment = Alignment.CenterHorizontally) {
                 Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
                     FloatingClovers(Modifier.matchParentSize())
@@ -170,5 +187,14 @@ fun LuckyScreen(onBack: () -> Unit, viewModel: LuckyViewModel = hiltViewModel())
                 }
             }
         }
+
+        LottoDialog(
+            visible = showHow,
+            title = HOW_TITLE,
+            message = null,
+            buttons = listOf(DialogButton("확인", ButtonTone.Primary) { showHow = false }),
+            onDismiss = { showHow = false },
+            extra = { HelpSteps(HowSteps, "같은 키워드를 넣어도\n추첨할 때마다 번호가 달라집니다") },
+        )
     }
 }
