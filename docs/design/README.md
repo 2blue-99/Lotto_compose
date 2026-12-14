@@ -38,3 +38,4 @@
   - ✅ QR 당첨 확인 · 업데이트 팝업 — [qr-update.html](qr-update.html) (원본 `mockups/22-qr-update-v1.html`, 2026-12-13 확정, B안)
     - QR 결과는 앱 안에서: 「N등 당첨!」, 당첨 번호, 맞은 공만 색 + 등수. 추첨 전 · 잘못된 QR · 카메라 거절 창. 강제(닫기 없음) · 권장([나중에]) 업데이트 팝업.
   - ✅ 움직임(애니메이션) 목록 — [motion.md](motion.md) (2026-12-13)
+- ✅ 플레이스토어 홍보 이미지 — [store-images.html](store-images.html) (원본 `mockups/42-store-images/`, 2026-12-14 확정, A안, [0041](../decisions/0041-store-images.md))
