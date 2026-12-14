@@ -65,7 +65,7 @@
 | `lucky_empty_keyword` | 빈칸으로 [추첨 시작] → 안내가 뜸 | |
 | `lucky_draw_start` | 추첨 시작 | `keyword_from`(typed · recent · suggest) |
 | **고수 추첨** | | |
-| `gosu_period_select` | 막대그래프 기간 고름 | `period`(3m · 6m · 1y · 3y · 10y) |
+| `gosu_period_select` | 막대그래프 기간 고름 | `period`(3m · 6m · 1y · 3y · all) |
 | `gosu_pad_toggle` | 번호 직접 고르기 열고 닫음 | `open` |
 | `gosu_number_select` | 넣을 · 뺄 번호를 켬(끌 때는 안 보냄) | `mode`(include · exclude) · `from`(top · pad. 그래프는 눌리지 않음 — 0019) |
 | `gosu_condition_set` | 홀짝 · 고저 · 총합 · 번호 분포 · 연속 칩을 켬 | `condition`(odd_even · high_low · sum_range · ac_min · consecutive) · `is_top`(「1등 최다」 칩인지) |

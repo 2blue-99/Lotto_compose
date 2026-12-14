@@ -74,6 +74,8 @@ object LottoMotion {
     const val MAP = 600
     /** 화면이 바뀔 때 움직이기 전에 기다리는 시간(0031) */
     const val SCREEN_DELAY = 150
+    /** 행운 · 고수 추첨이 끝나고 맨 아래로 내려가는 시간(0033) */
+    const val RESULT_SCROLL = 600
     /** 앱을 켤 때 홈 회차 카드가 최신 회차까지 미끄러지는 시간(1.2와 같음, 0030) */
     const val ROUND_INTRO = 500
     /** 결과 줄이 차례로 나오는 간격 */

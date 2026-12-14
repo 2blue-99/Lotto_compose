@@ -147,7 +147,7 @@ fun KeywordChip(text: String, onClick: () -> Unit, modifier: Modifier = Modifier
     }
 }
 
-/** 기간 고르기(3개월 · 6개월 · 1년 · 3년 · 10년) */
+/** 기간 고르기(3개월 · 6개월 · 1년 · 3년 · 전체) */
 @Composable
 fun <T> SegmentTabs(options: List<T>, selected: T, label: (T) -> String, onSelect: (T) -> Unit, modifier: Modifier = Modifier) {
     Row(

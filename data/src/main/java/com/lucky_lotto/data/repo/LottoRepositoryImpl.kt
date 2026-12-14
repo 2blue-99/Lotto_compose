@@ -68,7 +68,7 @@ class LottoRepositoryImpl @Inject constructor(
     override suspend fun round(no: Int): Round? = lottoRoundDao.byNumber(no)?.toDomain()
 
     override suspend fun numberCounts(range: RangeType): NumberCounts {
-        val list = lottoRoundDao.since(RoundCalendar.monthsAgo(range.monthValue))
+        val list = lottoRoundDao.since(range.monthValue?.let { RoundCalendar.monthsAgo(it) } ?: "")
         val counts = IntArray(LottoMath.MAX)
         list.forEach { r -> r.numbers.forEach { counts[it - 1]++ } }
         return NumberCounts(counts.toList(), list.size)

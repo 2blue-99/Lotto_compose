@@ -60,6 +60,7 @@ import com.lucky_lotto.mvi_test.designsystem.component.moodBackground
 import com.lucky_lotto.mvi_test.designsystem.component.LottoTopBar
 import com.lucky_lotto.mvi_test.designsystem.component.ResultButtons
 import com.lucky_lotto.mvi_test.designsystem.component.ResultSlip
+import com.lucky_lotto.mvi_test.designsystem.component.ScrollToResult
 import com.lucky_lotto.mvi_test.designsystem.theme.LottoColor
 import com.lucky_lotto.mvi_test.designsystem.theme.LottoMotion
 import com.lucky_lotto.mvi_test.designsystem.theme.LottoSpace
@@ -91,6 +92,7 @@ fun LuckyScreen(onBack: () -> Unit, viewModel: LuckyViewModel = hiltViewModel())
     var locked by remember { mutableStateOf(false) }
     LaunchedEffect(locked) { if (locked) { delay(2000); locked = false } }
     LaunchedEffect(ui.phase) { if (ui.phase == DrawPhase.Running) scroll.animateScrollTo(0) }
+    ScrollToResult(ui.phase == DrawPhase.Done, scroll)
 
     fun start() {
         if (locked) return

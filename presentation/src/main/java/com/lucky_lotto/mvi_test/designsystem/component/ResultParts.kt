@@ -7,6 +7,7 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -14,6 +15,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
@@ -25,6 +31,7 @@ import com.lucky_lotto.mvi_test.designsystem.theme.LottoRadius
 import com.lucky_lotto.mvi_test.designsystem.theme.LottoSize
 import com.lucky_lotto.mvi_test.designsystem.theme.LottoSpace
 import com.lucky_lotto.mvi_test.designsystem.theme.LottoType
+import kotlinx.coroutines.delay
 
 /** 결과 위 이름표: 작은 「넣은 키워드」 + 큰 「2025 대박」. 조사가 붙지 않게 따로 쓴다(0020) */
 @Composable
@@ -32,6 +39,23 @@ fun ResultNameTag(label: String, value: String, modifier: Modifier = Modifier) {
     Column(modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
         Text(label, style = LottoType.Caption, color = LottoColor.Mute)
         Text(value, style = LottoType.TitleM, color = LottoColor.Ink, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 2.dp))
+    }
+}
+
+/** 추첨이 끝나면 [scroll]을 맨 아래까지 부드럽게 내리고, 다시 추첨하러 돌아가면 맨 위로 올린다(0033) */
+@Composable
+fun ScrollToResult(done: Boolean, scroll: ScrollState) {
+    var shown by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(done) {
+        if (done && !shown) {
+            shown = true
+            // [복사하기] [공유하기]가 다 펼쳐진 뒤에 내려간다
+            delay(LottoMotion.NORMAL + 50L)
+            scroll.animateScrollTo(scroll.maxValue, tween(LottoMotion.RESULT_SCROLL, easing = LottoMotion.Gentle))
+        } else if (!done && shown) {
+            shown = false
+            scroll.animateScrollTo(0)
+        }
     }
 }
 

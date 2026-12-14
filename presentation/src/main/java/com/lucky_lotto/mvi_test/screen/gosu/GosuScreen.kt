@@ -60,6 +60,7 @@ import com.lucky_lotto.mvi_test.designsystem.component.OptionChipRow
 import com.lucky_lotto.mvi_test.designsystem.component.PillTabs
 import com.lucky_lotto.mvi_test.designsystem.component.ResultButtons
 import com.lucky_lotto.mvi_test.designsystem.component.ResultSlip
+import com.lucky_lotto.mvi_test.designsystem.component.ScrollToResult
 import com.lucky_lotto.mvi_test.designsystem.component.SectionBox
 import com.lucky_lotto.mvi_test.designsystem.component.SegmentTabs
 import com.lucky_lotto.mvi_test.designsystem.component.TopNumberRow
@@ -83,6 +84,7 @@ fun GosuScreen(onBack: () -> Unit, viewModel: GosuViewModel = hiltViewModel()) {
     val scope = rememberCoroutineScope()
     var locked by remember { mutableStateOf(false) }
     LaunchedEffect(locked) { if (locked) { delay(2000); locked = false } }
+    ScrollToResult(ui.phase == DrawPhase.Done, scroll)
 
     val c = ui.condition
     val counts = ui.counts
@@ -118,7 +120,7 @@ fun GosuScreen(onBack: () -> Unit, viewModel: GosuViewModel = hiltViewModel()) {
                 SectionBox(
                     "많이 나온 번호",
                     Modifier.padding(top = 6.dp),
-                    trailing = counts?.let { "최근 ${ui.period.monthText} · ${it.roundCount}회" },
+                    trailing = counts?.let { "${if (ui.period == RangeType.ALL) "" else "최근 "}${ui.period.monthText} · ${it.roundCount}회" },
                 ) {
                     SegmentTabs(RangeType.entries, ui.period, { it.monthText }, viewModel::selectPeriod, Modifier.padding(bottom = LottoSpace.XL))
                     NumberBarChart(
