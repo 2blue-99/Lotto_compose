@@ -12,7 +12,13 @@ object LottoColor {
     val GreenDeep = Color(0xFF147A4A)
     val GreenSoft = Color(0xFFEAF6EF)
     val GreenLine = Color(0xFFCFE8DA)
-    val Stage = Color(0xFFEBF6F0)
+    /** 홈 위쪽 진한 초록 바탕. Bar 는 제목줄 아래 이어지는 한 줄(0028) */
+    val HomeTop = Color(0xFF0F6E3F)
+    val HomeMiddle = Color(0xFF178A51)
+    val HomeBottom = Color(0xFF1E9E62)
+    val HomeBar = Color(0xFF137B47)
+    /** 회차 카드 뒤의 은은한 빛 */
+    val HomeGlow = Color(0xFF96F0BE)
     val StageTop = Color(0xFFE6F4EC)
     val StageBottom = Color(0xFFEFF8F3)
     val CoffeeTop = Color(0xFFDDF3E6)
@@ -60,10 +66,21 @@ object LottoColor {
     val Axis = Color(0xFFE3E8E5)
 
     // 추첨기
-    val DrumLine = Color(0xFFD6E1DA)
+    /** 통 테두리와 받침(0027) */
+    val DrumLine = Color(0xFF4DB383)
     val DrumInner = Color(0xFFF4F8F6)
     val DrumEdge = Color(0xFFE9EFEC)
     val DrumNumber = Color(0x61191F28)
+
+    // 행운 추첨에서 키워드를 넣는 화면(0027)
+    val MoodTop = Color(0xFFDDF1E5)
+    val MoodMiddle = Color(0xFFF1F8EE)
+    val MoodWarm = Color(0xFFFFFAEC)
+    val MoodBottom = Color(0xFFFFF7E6)
+    val MoodLeaf = Color(0xFF58B685)
+    val Note = Color(0xFFFFFEF8)
+    val NoteTape = Color(0xBF9ED3B4)
+    val NoteDash = Color(0xFFD9DFC9)
 
     // QR 카메라
     val Camera = Color(0xFF111111)

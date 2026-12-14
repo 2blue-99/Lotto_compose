@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <style name="Theme.MVI_Test" parent="android:Theme.Material.Light.NoActionBar" />
+    <style name="Theme.MVI_Test" parent="android:Theme.Material.Light.NoActionBar">
+        <!-- 앱을 켤 때 잠깐 보이는 첫 화면의 배경. 앱 아이콘 바탕과 같은 연한 초록(0029) -->
+        <item name="android:windowBackground">@color/ic_launcher_background</item>
+    </style>
 </resources>

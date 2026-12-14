@@ -42,7 +42,7 @@ fun CopyShareRow(
     onCopy: () -> Unit,
     onShare: () -> Unit,
     modifier: Modifier = Modifier,
-    /** 회색 바탕 화면(고수 추첨)에서는 [ButtonTone.Outline]으로 흰 단추를 쓴다 */
+    /** 흰 바탕이 아닌 화면에서는 [ButtonTone.Outline]으로 흰 단추를 쓴다 */
     tone: ButtonTone = ButtonTone.Sub,
 ) {
     AnimatedVisibility(

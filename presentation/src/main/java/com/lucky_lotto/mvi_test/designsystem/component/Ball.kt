@@ -133,11 +133,11 @@ fun LoadingBall(size: Dp, modifier: Modifier = Modifier) {
 
 /** 당첨 번호 6개 + 보너스 */
 @Composable
-fun WinningBalls(numbers: List<Int>, bonus: Int?, size: Dp, gap: Dp, modifier: Modifier = Modifier) {
+fun WinningBalls(numbers: List<Int>, bonus: Int?, size: Dp, gap: Dp, modifier: Modifier = Modifier, plusColor: Color = LottoColor.Faint) {
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(gap), verticalAlignment = Alignment.CenterVertically) {
         numbers.forEach { LottoBall(it, size) }
         if (bonus != null) {
-            Text("+", style = LottoType.BodyBold, color = LottoColor.Faint)
+            Text("+", style = LottoType.BodyBold, color = plusColor)
             LottoBall(bonus, size)
         }
     }

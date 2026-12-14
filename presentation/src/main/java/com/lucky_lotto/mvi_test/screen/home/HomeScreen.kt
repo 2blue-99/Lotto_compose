@@ -30,7 +30,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.layout.onSizeChanged
+import com.lucky_lotto.mvi_test.designsystem.component.LightStatusBarIcons
+import com.lucky_lotto.mvi_test.designsystem.component.homeStage
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -61,6 +65,7 @@ import com.lucky_lotto.mvi_test.designsystem.component.BrandBar
 import com.lucky_lotto.mvi_test.designsystem.component.ButtonTone
 import com.lucky_lotto.mvi_test.designsystem.component.DialogButton
 import com.lucky_lotto.mvi_test.designsystem.component.EmptyRecordSlip
+import com.lucky_lotto.mvi_test.designsystem.component.HoldFirstFrame
 import com.lucky_lotto.mvi_test.designsystem.component.HomeTile
 import com.lucky_lotto.mvi_test.designsystem.component.LocalToast
 import com.lucky_lotto.mvi_test.designsystem.component.LottoButton
@@ -100,17 +105,25 @@ fun HomeScreen(onOpen: (String) -> Unit, viewModel: HomeViewModel = hiltViewMode
     // 사용자가 다른 회차로 넘기기 전까지는 늘 마지막(최신) 카드에 있는다.
     // 처음에는 회차를 읽기 전이라 카드가 1장뿐이어서, 장 수가 바뀔 때마다 끝으로 옮긴다.
     var followLatest by rememberSaveable { mutableStateOf(true) }
-    // 처음 들어왔을 때 한 번: 직전 회차에 놓았다가 최신 회차로 넘겨 보여 준다(옆으로 넘길 수 있다는 걸 알린다)
+    // 처음 들어왔을 때 한 번: 두 회차 앞에서 최신 회차까지 멈춤 없이 미끄러진다(옆으로 넘길 수 있다는 걸 알린다)
     var introDone by rememberSaveable { mutableStateOf(false) }
-    LaunchedEffect(pageCount, waiting) {
-        if (pageCount <= 0 || !followLatest) return@LaunchedEffect
+    // 회차를 읽은 직후에는 카드가 맨 앞(1회)에 있다. 끝 쪽으로 옮기기 전까지는 1회 대신 「불러오는 중」을 보여 준다
+    var placed by rememberSaveable { mutableStateOf(false) }
+    // 앱을 켤 때 회차와 추첨 기록을 읽고 카드가 자리를 잡을 때까지 스플래시를 그대로 둔다. 홈이 나타날 때 모두 이미 있게 한다(0030)
+    val loaded = rounds != null && records != null
+    HoldFirstFrame(waiting = !loaded || (list.isNotEmpty() && !placed))
+    LaunchedEffect(pageCount, waiting, loaded) {
+        // 기록을 읽기 전에 움직이기 시작하면 스플래시에 가려 앞부분이 안 보인다
+        if (!loaded || pageCount <= 0 || !followLatest) return@LaunchedEffect
         if (!introDone && !waiting && pageCount >= 2) {
             introDone = true
-            pager.scrollToPage(pageCount - 2)
-            kotlinx.coroutines.delay(LottoMotion.SLOW.toLong())
-            pager.animateScrollToPage(pageCount - 1, animationSpec = tween(LottoMotion.SLOW, easing = LottoMotion.Standard))
+            // 새 회차를 받느라 이미 카드를 보고 있었으면 직전 회차에서만 넘긴다
+            pager.scrollToPage((pageCount - if (placed) 2 else 3).coerceAtLeast(0))
+            placed = true
+            pager.animateScrollToPage(pageCount - 1, animationSpec = tween(LottoMotion.ROUND_INTRO, easing = LottoMotion.Gentle))
         } else {
             pager.scrollToPage(pageCount - 1)
+            if (list.isNotEmpty()) placed = true
         }
     }
     // 손가락으로 넘겼을 때만: 넘긴 기록을 남기고, 끝 카드인지 다시 정한다
@@ -154,9 +167,14 @@ fun HomeScreen(onOpen: (String) -> Unit, viewModel: HomeViewModel = hiltViewMode
 
     BackHandler(enabled = !askExit && toDelete == null && !showRoundList) { askExit = true }
 
+    LightStatusBarIcons()
+    var barHeight by remember { mutableIntStateOf(0) }
+    var stageHeight by remember { mutableIntStateOf(0) }
+    val total = { (barHeight + stageHeight).toFloat() }
+    val decoAlpha = { (1f - collapse * 5f).coerceAtLeast(0f) }
     Box(Modifier.fillMaxSize().background(LottoColor.Desk)) {
         Column(Modifier.fillMaxSize()) {
-            Box(Modifier.background(LottoColor.Stage)) {
+            Box(Modifier.onSizeChanged { barHeight = it.height }.homeStage(total, { 0f }, decoAlpha)) {
                 BrandBar(
                     onQr = { viewModel.log(AnalyticsEvent.HOME_QR_CLICK); onOpen(Routes.QR) },
                     onSettings = { viewModel.log(AnalyticsEvent.HOME_SETTINGS_CLICK); onOpen(Routes.SETTINGS) },
@@ -168,7 +186,8 @@ fun HomeScreen(onOpen: (String) -> Unit, viewModel: HomeViewModel = hiltViewMode
                         Column(
                             Modifier
                                 .fillMaxWidth()
-                                .background(LottoColor.Stage)
+                                .onSizeChanged { stageHeight = it.height }
+                                .homeStage(total, { barHeight.toFloat() }, decoAlpha)
                                 .padding(top = 6.dp, bottom = 40.dp)
                                 .graphicsLayer {
                                     alpha = 1f - collapse
@@ -184,7 +203,7 @@ fun HomeScreen(onOpen: (String) -> Unit, viewModel: HomeViewModel = hiltViewMode
                                 modifier = Modifier.fillMaxWidth(),
                             ) { page ->
                                 val offset = ((pager.currentPage - page) + pager.currentPageOffsetFraction).absoluteValue.coerceIn(0f, 1f)
-                                val r = list.getOrNull(page)
+                                val r = if (placed) list.getOrNull(page) else null
                                 RoundTicketCard(
                                     round = r,
                                     isLatest = r != null && r.no >= viewModel.latestNo,
@@ -269,7 +288,8 @@ fun HomeScreen(onOpen: (String) -> Unit, viewModel: HomeViewModel = hiltViewMode
                             },
                             onDelete = { viewModel.log(AnalyticsEvent.RECORD_DELETE_CLICK, rec); toDelete = rec },
                             modifier = Modifier
-                                .animateItem()
+                                // 나타날 때는 바로 보인다. 흐릿하게 나타나면 그림자가 끝에 툭 생긴다(0030). 지울 때의 움직임은 그대로다
+                                .animateItem(fadeInSpec = null)
                                 .offset(y = (-28).dp)
                                 .padding(horizontal = LottoSpace.L, vertical = 7.dp),
                         )
@@ -283,7 +303,7 @@ fun HomeScreen(onOpen: (String) -> Unit, viewModel: HomeViewModel = hiltViewMode
                             .fillMaxWidth()
                             .height(56.dp)
                             .shadow(6.dp, RoundedCornerShape(0.dp), ambientColor = LottoColor.GreenShadow, spotColor = LottoColor.GreenShadow)
-                            .background(LottoColor.Stage)
+                            .background(LottoColor.HomeBar)
                             .pressable {
                                 viewModel.log(AnalyticsEvent.HOME_MINI_STRIP_CLICK)
                                 scope.launch { listState.animateScrollToItem(0) }

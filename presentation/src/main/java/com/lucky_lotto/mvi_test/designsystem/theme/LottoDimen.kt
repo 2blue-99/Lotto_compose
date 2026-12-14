@@ -34,8 +34,9 @@ object LottoSize {
     val RecordHead = 28.dp
     val ChipTall = 58.dp
     val Chip = 48.dp
-    val KeywordChip = 42.dp
-    val Field = 60.dp
+    val KeywordChip = 36.dp
+    /** 키워드를 적는 쪽지(0027) */
+    val Note = 76.dp
     val BallResult = 36.dp
     val BallCard = 30.dp
     /** 홈 회차 카드의 공. 화면이 좁으면 카드 폭에 맞춰 이보다 작아진다(0026) */
@@ -71,7 +72,13 @@ object LottoMotion {
     const val NORMAL = 300
     const val SLOW = 400
     const val MAP = 600
+    /** 화면이 바뀔 때 움직이기 전에 기다리는 시간(0031) */
+    const val SCREEN_DELAY = 150
+    /** 앱을 켤 때 홈 회차 카드가 최신 회차까지 미끄러지는 시간(1.2와 같음, 0030) */
+    const val ROUND_INTRO = 500
     /** 결과 줄이 차례로 나오는 간격 */
     const val ROW_STAGGER = 300L
     val Standard: Easing = CubicBezierEasing(0.2f, 0.8f, 0.2f, 1f)
+    /** 천천히 출발해 천천히 멈춘다. 회차 카드가 미끄러질 때 쓴다(0030) */
+    val Gentle: Easing = CubicBezierEasing(0.4f, 0f, 0.2f, 1f)
 }

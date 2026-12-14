@@ -2,6 +2,7 @@ package com.lucky_lotto.mvi_test.designsystem.component
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -121,22 +122,23 @@ fun ConditionChipView(chip: ConditionChip, onRemove: () -> Unit, modifier: Modif
     }
 }
 
-/** 행운 추첨 키워드 칩(최근 · 추천). [onRemove] 가 있으면 × */
+/** 행운 추첨 키워드 칩. 추천은 앞에 작은 그림 [icon], 전에 쓴 키워드는 [onRemove] 로 ×. 지금 쪽지에 적힌 말이면 [selected] (0027) */
 @Composable
-fun KeywordChip(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, onRemove: (() -> Unit)? = null) {
+fun KeywordChip(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, icon: Int? = null, selected: Boolean = false, onRemove: (() -> Unit)? = null) {
     Row(
         modifier
             .height(LottoSize.KeywordChip)
             .clip(LottoRadius.Pill)
-            .background(LottoColor.White)
-            .border(1.2.dp, LottoColor.Line, LottoRadius.Pill)
+            .background(if (selected) LottoColor.GreenSoft else LottoColor.White)
+            .border(1.2.dp, if (selected) LottoColor.Green else LottoColor.Line, LottoRadius.Pill)
             .pressable(onClick = onClick)
-            .padding(start = 15.dp, end = if (onRemove != null) 6.dp else 15.dp),
+            .padding(start = if (icon != null) LottoSpace.SM else 13.dp, end = if (onRemove != null) 3.dp else LottoSpace.M),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(LottoSpace.XXS),
     ) {
+        if (icon != null) Image(painterResource(icon), null, Modifier.size(17.dp))
         // ×가 먼저 자리를 잡고, 글자는 남은 폭에서 …로 줄인다
-        Text(text, style = LottoType.BodyBold, color = LottoColor.Ink2, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+        Text(text, style = LottoType.Label.copy(fontWeight = FontWeight.SemiBold), color = if (selected) LottoColor.GreenDeep else LottoColor.Ink2, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
         if (onRemove != null) {
             Box(Modifier.size(30.dp).clip(LottoRadius.Pill).pressable(onClick = onRemove), contentAlignment = Alignment.Center) {
                 Icon(painterResource(R.drawable.ic_close), "$text 지우기", Modifier.size(13.dp), tint = LottoColor.Faint)
@@ -179,12 +181,13 @@ fun <T> PillTabs(options: List<T>, selected: T, label: (T) -> String, onSelect: 
                 Modifier
                     .height(40.dp)
                     .clip(LottoRadius.Pill)
-                    .background(if (on) LottoColor.Ink else LottoColor.Paper)
+                    .background(if (on) LottoColor.StageTop else LottoColor.Paper)
+                    .then(if (on) Modifier.border(1.5.dp, LottoColor.Green, LottoRadius.Pill) else Modifier)
                     .pressable(role = Role.Tab) { onSelect(o) }
                     .padding(horizontal = LottoSpace.L),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(label(o), style = LottoType.BodyBold, color = if (on) LottoColor.White else LottoColor.Mute)
+                Text(label(o), style = LottoType.BodyBold, color = if (on) LottoColor.GreenDeep else LottoColor.Mute)
             }
         }
     }

@@ -1,5 +1,32 @@
-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="22dp" android:height="22dp" android:viewportWidth="22" android:viewportHeight="22">
-  <path android:pathData="M11 1a10 10 0 1 0 0 20a10 10 0 1 0 0-20z" android:fillColor="#1E9E62"/>
-  <path android:pathData="M11 5.8a5.2 5.2 0 1 0 0 10.4a5.2 5.2 0 1 0 0-10.4z" android:fillColor="#FFFFFF"/>
-  <path android:pathData="M9.3 7.8a1.6 1.6 0 1 0 0 3.2a1.6 1.6 0 1 0 0-3.2z" android:fillColor="#591E9E62"/>
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 홈 위쪽 로고. 앱 아이콘(mipmap-anydpi/ic_launcher.xml)과 같은 그림: 연한 초록 바탕 + 네잎클로버 (mockups/27-icon-v5.html 「A-1b 새 줄기」, 결정 0021) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="28dp" android:height="28dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:pathData="M24,0 H84 A24,24 0 0 1 108,24 V84 A24,24 0 0 1 84,108 H24 A24,24 0 0 1 0,84 V24 A24,24 0 0 1 24,0Z" android:fillColor="#FFDDF3E6"/>
+    <group android:pivotX="54" android:pivotY="54" android:scaleX="0.92" android:scaleY="0.92">
+        <path android:pathData="M54,65 q4,11 16,19" android:strokeColor="#FF147A4A" android:strokeWidth="5" android:strokeLineCap="round" android:fillColor="#00000000"/>
+        <group android:translateX="54" android:translateY="50">
+            <group android:rotation="45">
+                <group android:translateY="-1.8" android:scaleX="0.97" android:scaleY="0.97">
+                    <path android:pathData="M0,0 C-3,-6 -17,-9 -17,-21 C-17,-29 -7,-32 0,-24 C7,-32 17,-29 17,-21 C17,-9 3,-6 0,0Z" android:fillColor="#FF1E9E62"/>
+                </group>
+            </group>
+            <group android:rotation="135">
+                <group android:translateY="-1.8" android:scaleX="0.97" android:scaleY="0.97">
+                    <path android:pathData="M0,0 C-3,-6 -17,-9 -17,-21 C-17,-29 -7,-32 0,-24 C7,-32 17,-29 17,-21 C17,-9 3,-6 0,0Z" android:fillColor="#FF1E9E62"/>
+                </group>
+            </group>
+            <group android:rotation="225">
+                <group android:translateY="-1.8" android:scaleX="0.97" android:scaleY="0.97">
+                    <path android:pathData="M0,0 C-3,-6 -17,-9 -17,-21 C-17,-29 -7,-32 0,-24 C7,-32 17,-29 17,-21 C17,-9 3,-6 0,0Z" android:fillColor="#FF1E9E62"/>
+                </group>
+            </group>
+            <group android:rotation="315">
+                <group android:translateY="-1.8" android:scaleX="0.97" android:scaleY="0.97">
+                    <path android:pathData="M0,0 C-3,-6 -17,-9 -17,-21 C-17,-29 -7,-32 0,-24 C7,-32 17,-29 17,-21 C17,-9 3,-6 0,0Z" android:fillColor="#FF1E9E62"/>
+                </group>
+            </group>
+        </group>
+    </group>
 </vector>

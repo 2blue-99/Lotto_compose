@@ -9,7 +9,6 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -34,7 +33,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -55,7 +53,10 @@ import com.lucky_lotto.mvi_test.designsystem.component.LocalToast
 import com.lucky_lotto.mvi_test.designsystem.component.LottoButton
 import com.lucky_lotto.mvi_test.designsystem.component.ResultNameTag
 import com.lucky_lotto.mvi_test.designsystem.component.CopyShareRow
-import com.lucky_lotto.mvi_test.designsystem.component.LottoTextField
+import com.lucky_lotto.mvi_test.designsystem.component.FloatingClovers
+import com.lucky_lotto.mvi_test.designsystem.component.NoteField
+import com.lucky_lotto.mvi_test.designsystem.component.NoteTape
+import com.lucky_lotto.mvi_test.designsystem.component.moodBackground
 import com.lucky_lotto.mvi_test.designsystem.component.LottoTopBar
 import com.lucky_lotto.mvi_test.designsystem.component.ResultButtons
 import com.lucky_lotto.mvi_test.designsystem.component.ResultSlip
@@ -66,12 +67,21 @@ import com.lucky_lotto.mvi_test.designsystem.theme.LottoType
 import com.lucky_lotto.mvi_test.util.Intents
 import kotlinx.coroutines.delay
 
+/** 추천 키워드와 앞에 붙는 작은 그림(0027) */
+private val Suggestions = listOf(
+    "우리 딸 생일" to R.drawable.mood_heart,
+    "어젯밤 좋은 꿈" to R.drawable.mood_moon,
+    "손주 태어난 날" to R.drawable.mood_cake,
+    "새해 소원" to R.drawable.mood_star,
+    "첫눈 오는 날" to R.drawable.mood_snow,
+    "오늘의 행운" to R.drawable.mood_clover,
+)
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun LuckyScreen(onBack: () -> Unit, viewModel: LuckyViewModel = hiltViewModel()) {
     val ui by viewModel.ui.collectAsStateWithLifecycle()
     val recent by viewModel.recent.collectAsStateWithLifecycle()
-    val suggest = stringArrayResource(R.array.keyword_list)
     val context = LocalContext.current
     val toast = LocalToast.current
     val ads = LocalAds.current
@@ -92,39 +102,49 @@ fun LuckyScreen(onBack: () -> Unit, viewModel: LuckyViewModel = hiltViewModel())
     }
 
     val dock = rememberDockSpace()
-    Box(Modifier.fillMaxSize().background(LottoColor.White).imePadding()) {
+    val idle = ui.phase == DrawPhase.Idle
+    // 은은한 바탕과 클로버는 추첨 중에도 결과에서도 그대로 있다(0027)
+    Box(Modifier.fillMaxSize().moodBackground().imePadding()) {
         Column(Modifier.fillMaxSize()) {
-            LottoTopBar("행운 추첨", onBack, background = LottoColor.White)
+            LottoTopBar("행운 추첨", onBack)
             Column(Modifier.weight(1f).verticalScroll(scroll), horizontalAlignment = Alignment.CenterHorizontally) {
-                DrawMachine(viewModel.drum, Modifier.padding(top = LottoSpace.XXS), onTap = viewModel::onDrumTap)
+                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
+                    FloatingClovers(Modifier.matchParentSize())
+                    DrawMachine(viewModel.drum, Modifier.padding(top = LottoSpace.XXS), onTap = viewModel::onDrumTap)
+                }
                 AnimatedContent(
-                    targetState = ui.phase == DrawPhase.Idle,
+                    targetState = idle,
                     transitionSpec = {
                         if (targetState) fadeIn(tween(LottoMotion.NORMAL)) togetherWith fadeOut(tween(LottoMotion.FAST))
                         else (fadeIn(tween(LottoMotion.NORMAL)) + slideInVertically(tween(LottoMotion.SLOW)) { it / 6 }) togetherWith fadeOut(tween(LottoMotion.FAST))
                     },
                     label = "setup",
-                ) { idle ->
-                    if (idle) {
-                        Column(Modifier.fillMaxWidth().padding(start = LottoSpace.XL, end = LottoSpace.XL, top = LottoSpace.XS)) {
-                            LottoTextField(ui.input, viewModel::onInput, "이름, 생일, 좋아하는 말", Modifier.padding(top = LottoSpace.ML), onDone = { focus.clearFocus() }, label = "행운의 키워드를 적어 주세요")
+                ) { writing ->
+                    if (writing) {
+                        Column(Modifier.fillMaxWidth().padding(start = LottoSpace.XXL, end = LottoSpace.XXL, top = LottoSpace.Huge)) {
+                            Text("행운의 키워드를 넣어주세요", style = LottoType.TitleL, color = LottoColor.Ink, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+                            Box(Modifier.fillMaxWidth().padding(top = LottoSpace.Huge, start = LottoSpace.XS, end = LottoSpace.XS)) {
+                                NoteField(ui.input, viewModel::onInput, "여기에 적어 주세요", dock, onDone = { focus.clearFocus() })
+                                NoteTape(Modifier.align(Alignment.TopCenter))
+                            }
+                            ChipGroupLabel("추천", Modifier.padding(top = LottoSpace.XS))
+                            FlowRow(horizontalArrangement = Arrangement.spacedBy(LottoSpace.XS), verticalArrangement = Arrangement.spacedBy(LottoSpace.XS)) {
+                                Suggestions.forEach { (text, icon) -> KeywordChip(text, { viewModel.onSuggestChip(text) }, icon = icon, selected = ui.input == text) }
+                            }
                             ChipGroupLabel("최근")
                             val r = recent.orEmpty()
-                            if (r.isEmpty()) Text("아직 없음", style = LottoType.BodyS, color = LottoColor.Faint, modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp))
-                            FlowRow(horizontalArrangement = Arrangement.spacedBy(7.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                                r.forEach { k -> KeywordChip(k.title, { viewModel.onRecentChip(k) }, onRemove = { viewModel.deleteRecent(k) }) }
-                            }
-                            ChipGroupLabel("추천")
-                            FlowRow(horizontalArrangement = Arrangement.spacedBy(7.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                                suggest.forEach { s -> KeywordChip(s, { viewModel.onSuggestChip(s) }) }
+                            if (r.isEmpty()) Text("아직 없음", style = LottoType.BodyS, color = LottoColor.Mute, modifier = Modifier.padding(horizontal = 4.dp))
+                            FlowRow(horizontalArrangement = Arrangement.spacedBy(LottoSpace.XS), verticalArrangement = Arrangement.spacedBy(LottoSpace.XS)) {
+                                r.forEach { k -> KeywordChip(k.title, { viewModel.onRecentChip(k) }, selected = ui.input == k.title, onRemove = { viewModel.deleteRecent(k) }) }
                             }
                         }
                     } else {
                         Column(Modifier.fillMaxWidth().padding(horizontal = LottoSpace.L)) {
                             ResultNameTag("넣은 키워드", ui.drawnKeyword, Modifier.padding(top = LottoSpace.L, bottom = LottoSpace.M))
-                            ResultSlip(ui.rows, cut = LottoColor.White)
+                            ResultSlip(ui.rows, cut = LottoColor.MoodMiddle)
                             CopyShareRow(
                                 visible = ui.phase == DrawPhase.Done,
+                                tone = ButtonTone.Outline,
                                 onCopy = {
                                     viewModel.logCopy()
                                     if (Intents.copy(context, viewModel.shareText(context.packageName))) toast.show("번호를 복사했습니다", check = true)
@@ -150,4 +170,3 @@ fun LuckyScreen(onBack: () -> Unit, viewModel: LuckyViewModel = hiltViewModel())
         }
     }
 }
-

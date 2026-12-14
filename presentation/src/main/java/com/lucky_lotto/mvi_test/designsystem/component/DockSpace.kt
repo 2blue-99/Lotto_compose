@@ -1,5 +1,14 @@
 package com.lucky_lotto.mvi_test.designsystem.component
 
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.runtime.mutableStateOf
+import kotlinx.coroutines.delay
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
@@ -34,4 +43,21 @@ fun Modifier.measureDock(space: DockSpace): Modifier = onSizeChanged { space.hei
 fun DockSpacer(space: DockSpace) {
     val density = LocalDensity.current
     Spacer(Modifier.height(with(density) { space.heightPx.toDp() } + LottoSpace.M))
+}
+
+/** 입력칸을 누르면 키보드 위에 뜬 아래 판에도 가리지 않게 화면을 올린다(0027) */
+@Composable
+fun Modifier.keepAboveDock(focused: Boolean, space: DockSpace): Modifier {
+    val requester = remember { BringIntoViewRequester() }
+    var size by remember { mutableStateOf(IntSize.Zero) }
+    val density = LocalDensity.current
+    val keyboard = WindowInsets.ime.getBottom(density)
+    LaunchedEffect(focused, keyboard) {
+        if (!focused || keyboard == 0) return@LaunchedEffect
+        // 키보드가 올라오는 동안에는 높이가 계속 바뀐다. 다 올라온 뒤 한 번만 움직인다
+        delay(80)
+        val below = space.heightPx + with(density) { LottoSpace.L.toPx() }
+        requester.bringIntoView(Rect(0f, 0f, size.width.toFloat(), size.height + below))
+    }
+    return bringIntoViewRequester(requester).onSizeChanged { size = it }
 }

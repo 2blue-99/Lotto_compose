@@ -49,6 +49,9 @@ import com.lucky_lotto.mvi_test.util.Intents
 
 val LocalBilling = androidx.compose.runtime.staticCompositionLocalOf<BillingManager?> { null }
 
+/** 새 화면의 첫 장면을 다 그린 뒤에 움직이기 시작하도록 조금 늦게 출발한다(0031) */
+private fun <T> screenSpec() = tween<T>(LottoMotion.NORMAL, LottoMotion.SCREEN_DELAY, LottoMotion.Standard)
+
 @Composable
 fun LottoApp(viewModel: MainViewModel, ads: AdController, billing: BillingManager) {
     val nav = rememberNavController()
@@ -68,10 +71,10 @@ fun LottoApp(viewModel: MainViewModel, ads: AdController, billing: BillingManage
             NavHost(
                 navController = nav,
                 startDestination = Routes.HOME,
-                enterTransition = { if (reduce) fadeIn(tween(LottoMotion.FAST)) else slideIntoContainer(AnimatedContentTransitionScope.SlideDirection.Start, tween(LottoMotion.NORMAL, easing = LottoMotion.Standard)) },
-                exitTransition = { if (reduce) fadeOut(tween(LottoMotion.FAST)) else slideOutOfContainer(AnimatedContentTransitionScope.SlideDirection.Start, tween(LottoMotion.NORMAL, easing = LottoMotion.Standard)) { it / 4 } + fadeOut(tween(LottoMotion.NORMAL), 0.6f) },
-                popEnterTransition = { if (reduce) fadeIn(tween(LottoMotion.FAST)) else slideIntoContainer(AnimatedContentTransitionScope.SlideDirection.End, tween(LottoMotion.NORMAL, easing = LottoMotion.Standard)) { it / 4 } + fadeIn(tween(LottoMotion.NORMAL), 0.6f) },
-                popExitTransition = { if (reduce) fadeOut(tween(LottoMotion.FAST)) else slideOutOfContainer(AnimatedContentTransitionScope.SlideDirection.End, tween(LottoMotion.NORMAL, easing = LottoMotion.Standard)) },
+                enterTransition = { if (reduce) fadeIn(tween(LottoMotion.FAST)) else slideIntoContainer(AnimatedContentTransitionScope.SlideDirection.Start, screenSpec()) },
+                exitTransition = { if (reduce) fadeOut(tween(LottoMotion.FAST)) else slideOutOfContainer(AnimatedContentTransitionScope.SlideDirection.Start, screenSpec()) { it / 4 } + fadeOut(screenSpec(), 0.6f) },
+                popEnterTransition = { if (reduce) fadeIn(tween(LottoMotion.FAST)) else slideIntoContainer(AnimatedContentTransitionScope.SlideDirection.End, screenSpec()) { it / 4 } + fadeIn(screenSpec(), 0.6f) },
+                popExitTransition = { if (reduce) fadeOut(tween(LottoMotion.FAST)) else slideOutOfContainer(AnimatedContentTransitionScope.SlideDirection.End, screenSpec()) },
             ) {
                 composable(Routes.HOME) { HomeScreen(onOpen = { nav.navigateOnce(it) }) }
                 composable(Routes.LUCKY) { LuckyScreen(onBack = { nav.popBackStack() }) }

@@ -11,8 +11,10 @@
     - ⚠️ [0022](../decisions/0022-home-desk-and-torn-slip.md)로 바뀐 점: 아래쪽 바탕은 연회색, 버튼과 용지는 흰색, 용지는 위아래를 뜯어낸 모양 → [home-slip.html](home-slip.html)의 A안(원본 `mockups/28-home-slip-v1.html`, 2026-12-14 확정).
     - ⚠️ [0024](../decisions/0024-record-tags-and-year.md)로 바뀐 점: 고수 추첨 기록의 조건은 태그, 작년 기록은 연도 표시 → [record-cases.html](record-cases.html)(원본 `mockups/30-record-cases.html`).
     - ⚠️ [0026](../decisions/0026-bigger-home-card-and-clear-dock.md)로 바뀐 점: 회차 카드를 키움(고수 추첨 세 곳도 함께) → [home-card-and-gosu.html](home-card-and-gosu.html)(원본 `mockups/31-home-card-and-gosu.html`).
+    - ⚠️ [0028](../decisions/0028-home-deep-green.md)로 바뀐 점: 위쪽이 진한 초록 → [home-green.html](home-green.html)의 A안(원본 `mockups/34-home-green-v1.html`).
     - 위로 올리면 회차 카드가 사라지고 「회차 + 작은 공」 한 줄만 남는다. 누르면 맨 위로 돌아간다.
   - ✅ 행운 추첨 — [lucky-draw.html](lucky-draw.html) (원본 `mockups/17-lucky-draw-v1.html`, 추첨기 움직임은 `mockups/05-drum-physics-v1.html`, 2026-12-13 확정)
+    - ⚠️ [0027](../decisions/0027-lucky-note-and-warm-background.md)로 바뀐 점: 키워드 화면 → [lucky-mood.html](lucky-mood.html)의 A안(원본 `mockups/32-lucky-mood-v1.html`). 문구는 목업과 달리 「행운의 키워드를 넣어주세요」 한 줄.
     - 추첨기 아래 큰 키워드 입력칸, 「최근」 칩(× 지움) · 「추천」 칩 5개. 추첨 중에는 입력칸 · 칩이 사라지고 [건너뛰기]만. 끝나면 확정한 결과 모양.
   - ✅ 고수 추첨(1.2의 통계 추첨) — [gosu-draw.html](gosu-draw.html) (원본 `mockups/13-gosu-draw-v6.html`, 2026-12-13 확정)
     - 한 페이지에서 끝낸다. 맨 위는 추첨기가 아니라 1~45번 나온 횟수 막대그래프(기간 3개월 · 6개월 · 1년 · 3년 · 10년, 기본 1년). 많이 나온 6개는 공 색으로 칠한다.

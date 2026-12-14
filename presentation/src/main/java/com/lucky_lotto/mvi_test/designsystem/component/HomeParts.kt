@@ -19,18 +19,26 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Outline
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathOperation
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.addOutline
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -55,11 +63,25 @@ fun BrandBar(onQr: () -> Unit, onSettings: () -> Unit, modifier: Modifier = Modi
         modifier.fillMaxWidth().statusBarsPadding().height(LottoSize.TopBar).padding(start = LottoSpace.XXXL, end = LottoSpace.SM),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Image(painterResource(R.drawable.art_logo), null, Modifier.size(22.dp))
-        Spacer(Modifier.width(7.dp))
-        Text("행운로또", style = LottoType.Headline.copy(letterSpacing = (-0.6).sp, fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold), color = LottoColor.Ink, modifier = Modifier.weight(1f))
-        LottoIconButton(R.drawable.ic_qr, "QR 당첨 확인", onQr, tint = LottoColor.Ink2, iconSize = 24.dp)
-        LottoIconButton(R.drawable.ic_settings, "설정", onSettings, tint = LottoColor.Ink2, iconSize = 24.dp)
+        Image(painterResource(R.drawable.art_logo), null, Modifier.size(28.dp))
+        Spacer(Modifier.width(LottoSpace.S))
+        Text("행운로또", style = LottoType.Headline.copy(letterSpacing = (-0.6).sp, fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold), color = LottoColor.White, modifier = Modifier.weight(1f))
+        LottoIconButton(R.drawable.ic_qr, "QR 당첨 확인", onQr, tint = LottoColor.White, iconSize = 24.dp)
+        LottoIconButton(R.drawable.ic_settings, "설정", onSettings, tint = LottoColor.White, iconSize = 24.dp)
+    }
+}
+
+/** 티켓 모양: 둥근 네모의 점선 높이 양옆을 반달로 파낸다. 파낸 자리로 뒤 바탕이 그대로 보인다(0028) */
+private val TicketShape = object : Shape {
+    override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline = with(density) {
+        val body = Path().apply { addOutline(LottoRadius.Box.createOutline(size, layoutDirection, density)) }
+        val y = 74.dp.toPx()
+        val r = 9.dp.toPx()
+        val holes = Path().apply {
+            addOval(Rect(Offset(0f, y), r))
+            addOval(Rect(Offset(size.width, y), r))
+        }
+        Outline.Generic(Path.combine(PathOperation.Difference, body, holes))
     }
 }
 
@@ -71,8 +93,8 @@ fun RoundTicketCard(round: Round?, isLatest: Boolean, onClick: () -> Unit, modif
     Box(
         modifier
             .fillMaxWidth()
-            .shadow(16.dp, LottoRadius.Box, ambientColor = LottoColor.GreenShadow, spotColor = LottoColor.GreenShadow)
-            .clip(LottoRadius.Box)
+            .shadow(16.dp, LottoRadius.Box, clip = false, ambientColor = LottoColor.GreenShadow, spotColor = LottoColor.GreenShadow)
+            .clip(TicketShape)
             .background(LottoColor.White)
             .pressable(onClick = onClick),
     ) {
@@ -114,9 +136,6 @@ fun RoundTicketCard(round: Round?, isLatest: Boolean, onClick: () -> Unit, modif
                 }
             }
         }
-        // 티켓 양옆 홈
-        Box(Modifier.offset(x = (-9).dp, y = 65.dp).size(18.dp).clip(CircleShape).background(LottoColor.Stage))
-        Box(Modifier.align(Alignment.TopEnd).offset(x = 9.dp, y = 65.dp).size(18.dp).clip(CircleShape).background(LottoColor.Stage))
     }
 }
 
@@ -124,9 +143,9 @@ fun RoundTicketCard(round: Round?, isLatest: Boolean, onClick: () -> Unit, modif
 @Composable
 fun MiniRoundStrip(round: Round, modifier: Modifier = Modifier) {
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
-        Text("${round.no}회", style = LottoType.Headline.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold), color = LottoColor.Ink)
+        Text("${round.no}회", style = LottoType.Headline.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold), color = LottoColor.White)
         Spacer(Modifier.width(LottoSpace.SM))
-        WinningBalls(round.numbers, round.bonus, LottoSize.BallMini, 3.dp)
+        WinningBalls(round.numbers, round.bonus, LottoSize.BallMini, 3.dp, plusColor = LottoColor.White)
     }
 }
 
