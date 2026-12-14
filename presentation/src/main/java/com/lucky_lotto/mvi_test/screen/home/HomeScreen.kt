@@ -50,6 +50,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.lucky_lotto.domain.analytics.AnalyticsEvent
 import com.lucky_lotto.domain.analytics.AnalyticsEvent.Param
@@ -92,6 +93,11 @@ fun HomeScreen(onOpen: (String) -> Unit, viewModel: HomeViewModel = hiltViewMode
     val rounds by viewModel.rounds.collectAsStateWithLifecycle()
     val records by viewModel.records.collectAsStateWithLifecycle()
     val updating by viewModel.updating.collectAsStateWithLifecycle()
+    val latestNo by viewModel.latestNo.collectAsStateWithLifecycle()
+    LifecycleResumeEffect(viewModel) {
+        viewModel.refresh()
+        onPauseOrDispose { }
+    }
     val context = LocalContext.current
     val ads = LocalAds.current
     val toast = LocalToast.current
@@ -99,7 +105,7 @@ fun HomeScreen(onOpen: (String) -> Unit, viewModel: HomeViewModel = hiltViewMode
 
     // 최신 회차를 받는 중이면 맨 끝에 「불러오는 중」 카드를 하나 둔다(motion.md)
     val list = rounds.orEmpty()
-    val waiting = rounds == null || (updating && (list.lastOrNull()?.no ?: 0) < viewModel.latestNo)
+    val waiting = rounds == null || (updating && (list.lastOrNull()?.no ?: 0) < latestNo)
     val pageCount = list.size + if (waiting) 1 else 0
     val pager = rememberPagerState(initialPage = (pageCount - 1).coerceAtLeast(0)) { pageCount }
     // 사용자가 다른 회차로 넘기기 전까지는 늘 마지막(최신) 카드에 있는다.
@@ -206,7 +212,7 @@ fun HomeScreen(onOpen: (String) -> Unit, viewModel: HomeViewModel = hiltViewMode
                                 val r = if (placed) list.getOrNull(page) else null
                                 RoundTicketCard(
                                     round = r,
-                                    isLatest = r != null && r.no >= viewModel.latestNo,
+                                    isLatest = r != null && r.no >= latestNo,
                                     onClick = {
                                         // 불러오는 중에는 목록을 열지 않는다(0009)
                                         if (r != null && list.isNotEmpty()) {

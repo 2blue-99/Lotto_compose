@@ -12,6 +12,6 @@ class StoreRepositoryImpl @Inject constructor(
     override suspend fun winnerStores(round: Int): Result<List<WinnerStore>> = runCatching {
         val res = api.requestWinnerStores(rank = 1, round = round)
         if (!res.isSuccessful) error("판매점 받기 실패 ${res.code()}")
-        res.body()?.data?.list.orEmpty().filter { (it.rank ?: 1) == 1 }.map { it.toDomain() }
+        (res.body()?.data?.list ?: error("판매점 목록이 없는 응답")).filter { (it.rank ?: 1) == 1 }.map { it.toDomain() }
     }.onFailure { Timber.e(it) }
 }

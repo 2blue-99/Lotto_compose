@@ -33,6 +33,7 @@
     - 크림색 커피 상자([0036](../decisions/0036-settings-coffee-card.md), settings.html의 초록 상자를 대신함) + 「도움」 · 「앱 정보」 두 묶음, 한 줄 68px · 글자 18px. 후원 감사는 가운데 창.
   - ✅ 1등 판매점 지도 — [winner-map.html](winner-map.html) (원본 `mockups/19-winner-map-v1.html`, 2026-12-13 확정)
     - 큰 화살표로 회차 넘기기, 지도 핀 + 「N곳」 묶음, 판매점을 누르면 그곳으로 다가가고 [길찾기]. 지도 그림은 자리만 표시(실제로는 구글 지도).
+    - ⚠️ [0035](../decisions/0035-map-fixed-and-free-gesture.md)로 바뀐 점: 지도는 고정하고 목록만 움직임, 회차 줄을 줄이고 누르면 회차 고르기 → [winner-map-v2.html](winner-map-v2.html)(원본 `mockups/39-winner-map-v2.html`).
   - ✅ QR 당첨 확인 · 업데이트 팝업 — [qr-update.html](qr-update.html) (원본 `mockups/22-qr-update-v1.html`, 2026-12-13 확정, B안)
     - QR 결과는 앱 안에서: 「N등 당첨!」, 당첨 번호, 맞은 공만 색 + 등수. 추첨 전 · 잘못된 QR · 카메라 거절 창. 강제(닫기 없음) · 권장([나중에]) 업데이트 팝업.
   - ✅ 움직임(애니메이션) 목록 — [motion.md](motion.md) (2026-12-13)

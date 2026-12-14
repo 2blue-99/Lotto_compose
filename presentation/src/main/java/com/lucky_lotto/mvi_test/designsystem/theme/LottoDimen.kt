@@ -47,6 +47,10 @@ object LottoSize {
     val BallQr = 34.dp
     val Drum = 196.dp
     val Tile = 108.dp
+    /** 1등 지도 높이(0035) */
+    val Map = 340.dp
+    /** 1등 지도에서 회차를 넘기는 화살표 버튼(0035) */
+    val RoundArrow = 46.dp
 }
 
 /** 모서리 토큰 */

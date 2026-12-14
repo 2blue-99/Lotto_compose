@@ -25,12 +25,18 @@ sealed interface StoreLoad {
     data object Failed : StoreLoad
     /** 262회 전 — 동행복권이 판매점을 알려 주지 않는다 */
     data object NotProvided : StoreLoad
+    /** 1등이 없는 회차(0037) */
+    data object NoWinner : StoreLoad
+    /** 1등은 있는데 판매점이 아직 올라오지 않음(0037) */
+    data object NotReady : StoreLoad
     data class Loaded(val summary: StoreSummary, val games: Int) : StoreLoad
 }
 
 data class MapUi(
     val round: Int = 0,
     val latest: Int = 0,
+    /** 회차 고르기 목록(오래된 순) */
+    val rounds: List<Round> = emptyList(),
     val date: String = "",
     val load: StoreLoad = StoreLoad.Loading,
     /** 고른 판매점(상호 + 주소) */
@@ -53,7 +59,7 @@ class WinnerMapViewModel @Inject constructor(
             val list = lotto.rounds().first()
             rounds = list.associateBy { it.no }
             val latest = list.lastOrNull()?.no ?: RoundCalendar.latestRound()
-            _ui.update { it.copy(latest = latest) }
+            _ui.update { it.copy(latest = latest, rounds = list) }
             open(latest)
         }
     }
@@ -63,11 +69,12 @@ class WinnerMapViewModel @Inject constructor(
         _ui.update { it.copy(round = no, date = date, selected = null, load = StoreLoad.Loading) }
         job?.cancel()
         if (no < FIRST_STORE_ROUND) { _ui.update { it.copy(load = StoreLoad.NotProvided) }; return }
+        if (rounds[no]?.firstWinners == 0) { _ui.update { it.copy(load = StoreLoad.NoWinner) }; return }
         job = viewModelScope.launch {
             stores.winnerStores(no)
                 .onSuccess { rows ->
                     val s = StoreSummary.of(rows)
-                    _ui.update { if (it.round == no) it.copy(load = if (s.isEmpty) StoreLoad.NotProvided else StoreLoad.Loaded(s, rows.size)) else it }
+                    _ui.update { if (it.round == no) it.copy(load = if (s.isEmpty) StoreLoad.NotReady else StoreLoad.Loaded(s, rows.size)) else it }
                 }
                 .onFailure {
                     analytics.log(AnalyticsEvent.MAP_LOAD_FAIL, emptyMap())
@@ -78,6 +85,7 @@ class WinnerMapViewModel @Inject constructor(
 
     fun prev() { val r = _ui.value.round; if (r > 1) { log(AnalyticsEvent.MAP_ROUND_PREV); open(r - 1) } }
     fun next() { val r = _ui.value.round; if (r < _ui.value.latest) { log(AnalyticsEvent.MAP_ROUND_NEXT); open(r + 1) } }
+    fun pickRound(no: Int) { log(AnalyticsEvent.MAP_ROUND_SELECT); if (no != _ui.value.round) open(no) }
     fun retry() { log(AnalyticsEvent.MAP_RETRY_CLICK); open(_ui.value.round) }
 
     fun select(key: String?, from: String?) {

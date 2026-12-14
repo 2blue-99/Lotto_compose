@@ -63,6 +63,8 @@ object AnalyticsEvent {
     // 1등 지도
     const val MAP_ROUND_PREV = "map_round_prev"
     const val MAP_ROUND_NEXT = "map_round_next"
+    const val MAP_ROUND_LIST_OPEN = "map_round_list_open"
+    const val MAP_ROUND_SELECT = "map_round_select"
     const val MAP_CLUSTER_CLICK = "map_cluster_click"
     const val MAP_STORE_CLICK = "map_store_click"
     const val MAP_WHOLE_CLICK = "map_whole_click"
@@ -94,6 +96,9 @@ object AnalyticsEvent {
     const val AD_SHOW = "ad_show"
     const val AD_FAIL = "ad_fail"
 
+    // 회차 받기(0037)
+    const val ROUND_UPDATE_FAIL = "round_update_fail"
+
     object Param {
         const val SCREEN_NAME = "screen_name"
         const val FROM = "from"
@@ -113,6 +118,8 @@ object AnalyticsEvent {
         const val KIND = "kind"
         const val AD_TYPE = "ad_type"
         const val PLACE = "place"
+        const val REASON = "reason"
+        const val ROUND = "round"
     }
 
     object Value {
@@ -141,5 +148,10 @@ object AnalyticsEvent {
         const val APP_OPEN = "app_open"
         const val INTERSTITIAL = "interstitial"
         const val NONE = "none"
+        const val NETWORK = "network"
+        const val SERVER = "server"
+        const val FORMAT = "format"
+        const val BAD_VALUE = "bad_value"
+        const val MISSING = "missing"
     }
 }

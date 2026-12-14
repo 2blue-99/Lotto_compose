@@ -32,10 +32,11 @@ import com.lucky_lotto.mvi_test.R
 import com.lucky_lotto.mvi_test.designsystem.theme.LottoColor
 import com.lucky_lotto.mvi_test.designsystem.theme.LottoMotion
 import com.lucky_lotto.mvi_test.designsystem.theme.LottoRadius
+import com.lucky_lotto.mvi_test.designsystem.theme.LottoSize
 import com.lucky_lotto.mvi_test.designsystem.theme.LottoSpace
 import com.lucky_lotto.mvi_test.designsystem.theme.LottoType
 
-/** 큰 화살표로 회차 넘기기 */
+/** 화살표로 회차 넘기기. 가운데 제목을 누르면 회차 목록을 연다(0035) */
 @Composable
 fun RoundStepper(
     title: String,
@@ -44,15 +45,26 @@ fun RoundStepper(
     canNext: Boolean,
     onPrev: () -> Unit,
     onNext: () -> Unit,
+    onTitleClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Row(modifier.fillMaxWidth().padding(start = LottoSpace.SM, end = LottoSpace.SM, top = LottoSpace.XXS, bottom = LottoSpace.ML), verticalAlignment = Alignment.CenterVertically) {
-        RoundIconButton(R.drawable.ic_chevron_left, "이전 회차", onPrev, size = 52.dp, enabled = canPrev, shape = LottoRadius.L)
-        Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(title, style = LottoType.TitleL, color = LottoColor.Ink)
+        RoundIconButton(R.drawable.ic_chevron_left, "이전 회차", onPrev, size = LottoSize.RoundArrow, enabled = canPrev, shape = LottoRadius.L)
+        Column(
+            Modifier.weight(1f).padding(horizontal = LottoSpace.S).clip(LottoRadius.M).pressable(onClick = onTitleClick).padding(vertical = LottoSpace.XXS),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                // 화살표 폭만큼 왼쪽을 비워 글자가 가운데에 오게 한다
+                Text(
+                    title, style = LottoType.TitleM.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold), color = LottoColor.Ink,
+                    modifier = Modifier.padding(start = LottoSpace.XXL + LottoSpace.XXS),
+                )
+                Icon(painterResource(R.drawable.ic_chevron_down), "회차 고르기", Modifier.padding(start = LottoSpace.XXS).size(LottoSpace.XXL), tint = LottoColor.Mute)
+            }
             Text(subtitle, style = LottoType.BodyS.copy(fontSize = LottoType.BodyS.fontSize * 0.97f), color = LottoColor.Mute)
         }
-        RoundIconButton(R.drawable.ic_chevron_right, "다음 회차", onNext, size = 52.dp, enabled = canNext, shape = LottoRadius.L)
+        RoundIconButton(R.drawable.ic_chevron_right, "다음 회차", onNext, size = LottoSize.RoundArrow, enabled = canNext, shape = LottoRadius.L)
     }
 }
 

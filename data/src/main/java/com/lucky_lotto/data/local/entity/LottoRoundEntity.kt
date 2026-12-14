@@ -4,6 +4,7 @@ import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
 import com.lucky_lotto.domain.lotto.Round
+import com.lucky_lotto.domain.lotto.RoundCheck
 
 /** 회차. DB v2 부터 회차 번호가 고유 키(같은 회차가 두 줄 생기지 않음, 0009) */
 @Entity(tableName = "lotto_round", indices = [Index(value = ["drawNumber"], unique = true)])
@@ -25,6 +26,12 @@ data class LottoRoundEntity(
     val bnusNo: Int,
 ) {
     val numbers: List<Int> get() = listOf(drwtNo1, drwtNo2, drwtNo3, drwtNo4, drwtNo5, drwtNo6).sorted()
+
+    /** 화면 · 통계에 써도 되는 번호인지(0037) */
+    val usable: Boolean get() = RoundCheck.validNumbers(numbers, bnusNo)
+
+    /** 다시 받지 않아도 되는지(0037) */
+    val complete: Boolean get() = RoundCheck.of(drawDate, numbers, bnusNo, firstWinCount, totalSellAmount) == RoundCheck.Ok
 
     fun toDomain(): Round = Round(
         no = drawNumber,

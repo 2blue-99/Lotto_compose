@@ -18,9 +18,6 @@ interface LottoRoundDao {
     @Query("SELECT * FROM lotto_round WHERE drawDate >= :date")
     suspend fun since(date: String): List<LottoRoundEntity>
 
-    @Query("SELECT drawNumber FROM lotto_round")
-    suspend fun numbers(): List<Int>
-
     @Query("SELECT * FROM lotto_round WHERE drawNumber = :no LIMIT 1")
     suspend fun byNumber(no: Int): LottoRoundEntity?
 
