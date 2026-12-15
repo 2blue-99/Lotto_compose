@@ -13,20 +13,26 @@ import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback
 import com.lucky_lotto.domain.analytics.AnalyticsEvent
 import com.lucky_lotto.domain.analytics.AnalyticsEvent.Param
 import com.lucky_lotto.domain.analytics.AnalyticsEvent.Value
+import com.lucky_lotto.domain.lotto.AdRule
 import com.lucky_lotto.domain.repository.AnalyticsRepository
+import com.lucky_lotto.domain.repository.UserRepository
 import com.lucky_lotto.mvi_test.BuildConfig
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
 import timber.log.Timber
 import kotlin.random.Random
 
 /**
  * 광고 두 가지(ads-billing.md).
- * - 앱 오픈 광고: 추첨 시작(10분 · 30% 규칙) · 종료(규칙 없음). 불러온 광고는 4시간 쓴다.
+ * - 앱 오픈 광고: 추첨 시작(10분 · 30% 규칙) · 종료(10분 규칙만, 0042). 불러온 광고는 4시간 쓴다.
  * - 전면 광고: QR 결과 전 늘 보여 준다.
  * 이벤트 ad_show 는 실제로 화면에 보였을 때만 남긴다(0018).
  */
 class AdController(
     private val activity: Activity,
     private val analytics: AnalyticsRepository,
+    private val user: UserRepository,
+    private val scope: CoroutineScope,
 ) {
     private var openAd: AppOpenAd? = null
     private var openLoadedAt = 0L
@@ -44,6 +50,11 @@ class AdController(
         runCatching { MobileAds.initialize(activity) }
         loadOpenAd()
         loadInterstitial()
+        // 앱을 껐다 켜도 쉬는 시간이 이어지게 한다(0042)
+        scope.launch {
+            val saved = user.lastAdShownAt()
+            if (lastShownAt == 0L) lastShownAt = saved
+        }
     }
 
     fun updateConfig(probabilityPercent: Int, cooldownMinutes: Int) {
@@ -53,15 +64,21 @@ class AdController(
 
     /** 추첨 시작 때. 광고를 안 보여 주거나 끝나면 [onDone] */
     fun showDrawAd(place: String, onDone: () -> Unit) {
-        val now = System.currentTimeMillis()
-        if (now - lastShownAt < cooldownMs || Random.nextInt(100) >= probability) {
+        if (isResting(cooldownMs) || Random.nextInt(100) >= probability) {
             onDone(); return
         }
         showOpenAd(place, onDone)
     }
 
-    /** 종료 팝업 [네]. 규칙 없이 준비된 광고가 있으면 보여 준다 */
-    fun showExitAd(onDone: () -> Unit) = showOpenAd(PLACE_EXIT, onDone)
+    /** 종료 팝업 [네]. 마지막 광고에서 10분이 지났고 준비된 광고가 있으면 보여 준다(0042) */
+    fun showExitAd(onDone: () -> Unit) {
+        if (isResting(AdRule.EXIT_COOLDOWN_MS)) {
+            onDone(); return
+        }
+        showOpenAd(PLACE_EXIT, onDone)
+    }
+
+    private fun isResting(cooldown: Long) = AdRule.isResting(lastShownAt, System.currentTimeMillis(), cooldown)
 
     /** QR 결과 전. 광고가 없으면 [onFail] 뒤 결과로 */
     fun showQrAd(onDone: () -> Unit, onFail: () -> Unit) {
@@ -100,7 +117,9 @@ class AdController(
         showing = true
         ad.fullScreenContentCallback = object : FullScreenContentCallback() {
             override fun onAdShowedFullScreenContent() {
-                lastShownAt = System.currentTimeMillis()
+                val now = System.currentTimeMillis()
+                lastShownAt = now
+                scope.launch { user.setLastAdShownAt(now) }
                 if (place != PLACE_EXIT) log(AnalyticsEvent.AD_SHOW, Value.APP_OPEN, place)
             }
 

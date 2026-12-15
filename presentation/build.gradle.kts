@@ -21,8 +21,8 @@ android {
         applicationId = "com.lucky_lotto.mvi_test"
         minSdk = 24
         targetSdk = 36
-        versionCode = 12
-        versionName = "2.0.0"
+        versionCode = 13
+        versionName = "2.1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 

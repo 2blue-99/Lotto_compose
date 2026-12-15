@@ -38,4 +38,7 @@ class UserRepositoryImpl @Inject constructor(
     override suspend fun addDraw() = userDataStore.addDraw()
     override suspend fun isReviewDue(): Boolean = ReviewRule.isDue(userDataStore.drawCount.first(), userDataStore.reviewAsked.first())
     override suspend fun setReviewAsked() = userDataStore.setReviewAsked()
+
+    override suspend fun lastAdShownAt(): Long = userDataStore.lastAdShownAt.first()
+    override suspend fun setLastAdShownAt(millis: Long) = userDataStore.setLastAdShownAt(millis)
 }

@@ -27,4 +27,8 @@ interface UserRepository {
     /** 평가 창을 요청할 때인지 */
     suspend fun isReviewDue(): Boolean
     suspend fun setReviewAsked()
+
+    /** 앱 오픈 광고(추첨 · 종료)를 마지막으로 보여 준 시각. 없으면 0(0042) */
+    suspend fun lastAdShownAt(): Long
+    suspend fun setLastAdShownAt(millis: Long)
 }
