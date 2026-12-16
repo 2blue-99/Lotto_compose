@@ -40,7 +40,7 @@
 | [ads-billing.md](requirements/ads-billing.md) | 앱 오픈 광고(10분 · 30%) · QR 전면 광고 · 커피 후원 |
 | [operations.md](requirements/operations.md) | Firebase 이벤트 · 크래시 · Remote Config · 강제 업데이트 · 데이터 보안 표시 |
 
-`guides/`(배포 · DB 마이그레이션 절차)는 아직 없다 — 필요해지면 만든다.
+배포 절차 → [guides/release.md](guides/release.md). DB 마이그레이션 절차는 필요해지면 만든다.
 
 ## 지금 열려 있는 일
 
@@ -66,7 +66,7 @@
 ## 버전 · 배포 · git
 
 - 버전 이름은 세 자리, **2.0.0부터**(버그 수정 셋째 · 기능 추가 둘째 · 대규모 개편 첫째 자리). versionCode는 올릴 때마다 +1(1.2 = 11). → [0010](decisions/0010-version-release-git.md)
-- 2.0.0은 지금처럼 Android Studio에서 서명해 Play Console에 올린다. CI 서명 빌드는 필요해지면 정한다.
+- 2.1.0까지는 Android Studio에서 서명해 손으로 올렸다. 2.1.1부터 태그를 푸시하면 GitHub가 서명해 Play Console에 초안으로 올린다 → [0044](decisions/0044-release-by-tag.md).
 - `google-services.json` 세 파일은 다음 커밋에서 git 추적에서만 뺀다(로컬 파일 유지, 이력에는 남음). 루트 `PROJECT_STRUCTURE.md`는 지웠다(2026-12-14, 커밋된 적 없음).
 
 ## 기술 요약

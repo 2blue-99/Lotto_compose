@@ -18,3 +18,7 @@ CLAUDE.md
 .claude/settings.local.json
 bash.exe.stackdump
 *.aab
+# 배포용 키와 계정 파일은 절대 올리지 않는다(0044)
+*.jks
+*.keystore
+play-upload*.json

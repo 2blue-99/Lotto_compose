@@ -34,6 +34,17 @@ android {
         buildConfigField("String", "DEVELOPER_EMAIL", properties.getProperty("DEVELOPER_EMAIL"))
     }
 
+    // GitHub 에서 배포할 때만 쓰는 서명(0044). 값은 GitHub 시크릿에서 오고 이 파일에는 적지 않는다
+    val uploadKeyPath: String? = System.getenv("KEYSTORE_PATH")
+    signingConfigs {
+        if (uploadKeyPath != null) create("upload") {
+            storeFile = file(uploadKeyPath)
+            storePassword = System.getenv("KEYSTORE_PASSWORD")
+            keyAlias = System.getenv("KEY_ALIAS")
+            keyPassword = System.getenv("KEY_PASSWORD")
+        }
+    }
+
     //
     lint {
         // androidx.lifecycle.lint.NonNullableMutableLiveDataDetector 버전 차이 이슈로 우회 처리
@@ -54,7 +65,7 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName(if (uploadKeyPath != null) "upload" else "debug")
         }
         debug {
             applicationIdSuffix = "dev"
