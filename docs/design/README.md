@@ -16,6 +16,7 @@
   - ✅ 행운 추첨 — [lucky-draw.html](lucky-draw.html) (원본 `mockups/17-lucky-draw-v1.html`, 추첨기 움직임은 `mockups/05-drum-physics-v1.html`, 2026-12-13 확정)
     - ⚠️ [0027](../decisions/0027-lucky-note-and-warm-background.md)로 바뀐 점: 키워드 화면 → [lucky-mood.html](lucky-mood.html)의 A안(원본 `mockups/32-lucky-mood-v1.html`). 문구는 목업과 달리 「행운의 키워드를 넣어주세요」 한 줄.
     - 오른쪽 위 물음표와 「행운 추첨의 원리」 창 → [lucky-how.html](lucky-how.html)(원본 `mockups/43-lucky-how.html`, [0040](../decisions/0040-lucky-how.md)).
+    - 추천 키워드 여섯 개(0043) → [home-text-and-lucky-tags.html](home-text-and-lucky-tags.html)(원본 `mockups/45-home-text-and-lucky-tags.html`).
     - 추첨기 아래 큰 키워드 입력칸, 「최근」 칩(× 지움) · 「추천」 칩 5개. 추첨 중에는 입력칸 · 칩이 사라지고 [건너뛰기]만. 끝나면 확정한 결과 모양.
   - ✅ 고수 추첨(1.2의 통계 추첨) — [gosu-draw.html](gosu-draw.html) (원본 `mockups/13-gosu-draw-v6.html`, 2026-12-13 확정)
     - 한 페이지에서 끝낸다. 맨 위는 추첨기가 아니라 1~45번 나온 횟수 막대그래프(기간 3개월 · 6개월 · 1년 · 3년 · 전체([0034](../decisions/0034-period-all.md)), 기본 1년). 많이 나온 6개는 공 색으로 칠한다.
@@ -29,7 +30,7 @@
     - 추첨한 화면 안에 결과 용지(A~E). 큰 공 6개 + 총합 · 홀짝 · 고저 한 줄, 누르면 지표 9개.
     - 아래 [다시 추첨] [결과 저장](다섯 게임 한 번에), 오른쪽 위 복사 · 공유.
   - ✅ 추첨 기록 — [record.html](record.html) (원본 `mockups/16-record-v2.html`, 2026-12-13 확정)
-    - 별도 화면 없음. 홈의 기록을 누르면 그 자리에서 다섯 게임 + [복사] [공유] [삭제]. 삭제는 확인 창. 비어 있으면 빈 용지 + 추첨 버튼 두 개.
+    - 별도 화면 없음. 홈의 기록을 누르면 그 자리에서 다섯 게임 + [복사] [공유] [삭제]. 삭제는 확인 창. 비어 있으면 빈 용지에 「행운의 주인공은 당신」만 → [home-text-and-lucky-tags.html](home-text-and-lucky-tags.html)([0043](../decisions/0043-home-empty-text-and-lucky-tags.md)).
   - ✅ 설정 — [settings.html](settings.html) (원본 `mockups/18-settings-v1.html`, 2026-12-13 확정)
     - 크림색 커피 상자([0036](../decisions/0036-settings-coffee-card.md), settings.html의 초록 상자를 대신함) + 「도움」 · 「앱 정보」 두 묶음, 한 줄 68px · 글자 18px. 후원 감사는 가운데 창.
   - ✅ 1등 판매점 지도 — [winner-map.html](winner-map.html) (원본 `mockups/19-winner-map-v1.html`, 2026-12-13 확정)

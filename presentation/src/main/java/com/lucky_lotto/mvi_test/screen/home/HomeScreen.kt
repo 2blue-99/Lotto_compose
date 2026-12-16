@@ -9,6 +9,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -32,6 +33,7 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
 import com.lucky_lotto.mvi_test.designsystem.component.LightStatusBarIcons
 import com.lucky_lotto.mvi_test.designsystem.component.homeStage
@@ -69,7 +71,6 @@ import com.lucky_lotto.mvi_test.designsystem.component.EmptyRecordSlip
 import com.lucky_lotto.mvi_test.designsystem.component.HoldFirstFrame
 import com.lucky_lotto.mvi_test.designsystem.component.HomeTile
 import com.lucky_lotto.mvi_test.designsystem.component.LocalToast
-import com.lucky_lotto.mvi_test.designsystem.component.LottoButton
 import com.lucky_lotto.mvi_test.designsystem.component.LottoDialog
 import com.lucky_lotto.mvi_test.designsystem.component.MiniRoundStrip
 import com.lucky_lotto.mvi_test.designsystem.component.RecordSlip
@@ -78,8 +79,6 @@ import com.lucky_lotto.mvi_test.designsystem.component.RoundTicketCard
 import com.lucky_lotto.mvi_test.designsystem.component.pressable
 import com.lucky_lotto.mvi_test.designsystem.theme.LottoMotion
 import com.lucky_lotto.mvi_test.designsystem.theme.LottoColor
-import com.lucky_lotto.mvi_test.designsystem.theme.LottoRadius
-import com.lucky_lotto.mvi_test.designsystem.theme.LottoSize
 import com.lucky_lotto.mvi_test.designsystem.theme.LottoSpace
 import com.lucky_lotto.mvi_test.designsystem.theme.LottoType
 import com.lucky_lotto.mvi_test.util.Intents
@@ -87,6 +86,9 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import kotlin.math.absoluteValue
+
+/** 목록 맨 아래 여백 */
+private val ListBottom = 30.dp
 
 @Composable
 fun HomeScreen(onOpen: (String) -> Unit, viewModel: HomeViewModel = hiltViewModel()) {
@@ -176,6 +178,7 @@ fun HomeScreen(onOpen: (String) -> Unit, viewModel: HomeViewModel = hiltViewMode
     LightStatusBarIcons()
     var barHeight by remember { mutableIntStateOf(0) }
     var stageHeight by remember { mutableIntStateOf(0) }
+    var tilesHeight by remember { mutableIntStateOf(0) }
     val total = { (barHeight + stageHeight).toFloat() }
     val decoAlpha = { (1f - collapse * 5f).coerceAtLeast(0f) }
     Box(Modifier.fillMaxSize().background(LottoColor.Desk)) {
@@ -186,8 +189,9 @@ fun HomeScreen(onOpen: (String) -> Unit, viewModel: HomeViewModel = hiltViewMode
                     onSettings = { viewModel.log(AnalyticsEvent.HOME_SETTINGS_CLICK); onOpen(Routes.SETTINGS) },
                 )
             }
-            Box(Modifier.weight(1f)) {
-                LazyColumn(state = listState, modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 30.dp)) {
+            BoxWithConstraints(Modifier.weight(1f)) {
+                val viewport = constraints.maxHeight
+                LazyColumn(state = listState, modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = ListBottom)) {
                     item(key = "stage") {
                         Column(
                             Modifier
@@ -234,6 +238,7 @@ fun HomeScreen(onOpen: (String) -> Unit, viewModel: HomeViewModel = hiltViewMode
                     item(key = "tiles") {
                         Column(
                             Modifier
+                                .onSizeChanged { tilesHeight = it.height }
                                 .offset(y = (-28).dp)
                                 .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
                                 .background(LottoColor.Desk)
@@ -256,17 +261,17 @@ fun HomeScreen(onOpen: (String) -> Unit, viewModel: HomeViewModel = hiltViewMode
                     val recs = records
                     if (recs != null && recs.isEmpty()) {
                         item(key = "empty") {
-                            Column(Modifier.offset(y = (-28).dp).padding(horizontal = LottoSpace.L)) {
-                                EmptyRecordSlip()
-                                Row(Modifier.padding(top = LottoSpace.M), horizontalArrangement = Arrangement.spacedBy(LottoSpace.S)) {
-                                    LottoButton("행운 추첨", {
-                                        viewModel.log(AnalyticsEvent.HOME_LUCKY_CLICK, mapOf(Param.FROM to Value.EMPTY)); onOpen(Routes.LUCKY)
-                                    }, Modifier.weight(1f), tone = ButtonTone.Outline, height = LottoSize.Button, textStyle = LottoType.BodyLBold, shape = LottoRadius.M)
-                                    LottoButton("고수 추첨", {
-                                        viewModel.log(AnalyticsEvent.HOME_GOSU_CLICK, mapOf(Param.FROM to Value.EMPTY)); onOpen(Routes.GOSU)
-                                    }, Modifier.weight(1f), tone = ButtonTone.Outline, height = LottoSize.Button, textStyle = LottoType.BodyLBold, shape = LottoRadius.M)
-                                }
-                            }
+                            // 「추첨 기록」 아래 남은 공간의 한가운데. 남은 공간이 없으면 제목 바로 아래(0043)
+                            Box(
+                                Modifier
+                                    .layout { slip, c ->
+                                        val left = viewport - stageHeight - tilesHeight - ListBottom.roundToPx()
+                                        val p = slip.measure(c.copy(minHeight = left.coerceAtLeast(0)))
+                                        layout(p.width, p.height) { p.place(0, 0) }
+                                    }
+                                    .padding(horizontal = LottoSpace.L),
+                                contentAlignment = Alignment.Center,
+                            ) { EmptyRecordSlip() }
                         }
                     }
                     items(recs.orEmpty(), key = { it.savedAt }) { rec ->

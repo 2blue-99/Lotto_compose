@@ -33,6 +33,10 @@ object RoundCalendar {
         return isoDate(c.timeInMillis)
     }
 
+    /** 추천 키워드 「2027 대박」의 연도. 11월까지는 올해, 12월부터는 다음 해(0043) */
+    fun wishYear(nowMs: Long = System.currentTimeMillis()): Int =
+        Calendar.getInstance(KST).apply { timeInMillis = nowMs; add(Calendar.MONTH, 1) }.get(Calendar.YEAR)
+
     /** "2026-12-12" → "12월 12일" */
     fun monthDay(iso: String): String = parse(iso)?.let { format("M월 d일", it) } ?: iso
 

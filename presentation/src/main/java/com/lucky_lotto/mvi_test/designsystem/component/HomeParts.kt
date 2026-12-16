@@ -167,11 +167,11 @@ fun HomeTile(title: String, @DrawableRes art: Int, onClick: () -> Unit, modifier
     }
 }
 
-/** 기록이 없을 때 빈 용지 */
+/** 기록이 없을 때 빈 용지(0043) */
 @Composable
 fun EmptyRecordSlip(modifier: Modifier = Modifier) {
-    Box(modifier.fillMaxWidth().tornPaper().padding(top = 26.dp, bottom = LottoSpace.XXXL), contentAlignment = Alignment.Center) {
-        Text("아직 저장한 번호가 없습니다", style = LottoType.BodyL, color = LottoColor.Mute)
+    Box(modifier.fillMaxWidth().tornPaper().padding(top = LottoSpace.Huge, bottom = LottoSpace.Huge), contentAlignment = Alignment.Center) {
+        Text("행운의 주인공은 당신", style = LottoType.BodyL, color = LottoColor.Mute)
     }
 }
 

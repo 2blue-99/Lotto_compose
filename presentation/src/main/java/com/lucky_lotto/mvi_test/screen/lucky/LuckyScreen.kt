@@ -42,6 +42,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.lucky_lotto.domain.lotto.RoundCalendar
 import com.lucky_lotto.mvi_test.R
 import com.lucky_lotto.mvi_test.ads.AdController
 import com.lucky_lotto.mvi_test.ads.LocalAds
@@ -74,14 +75,14 @@ import com.lucky_lotto.mvi_test.designsystem.theme.LottoType
 import com.lucky_lotto.mvi_test.util.Intents
 import kotlinx.coroutines.delay
 
-/** 추천 키워드와 앞에 붙는 작은 그림(0027) */
-private val Suggestions = listOf(
-    "우리 딸 생일" to R.drawable.mood_heart,
-    "어젯밤 좋은 꿈" to R.drawable.mood_moon,
-    "손주 태어난 날" to R.drawable.mood_cake,
-    "새해 소원" to R.drawable.mood_star,
-    "첫눈 오는 날" to R.drawable.mood_snow,
-    "오늘의 행운" to R.drawable.mood_clover,
+/** 추천 키워드와 앞에 붙는 작은 그림(0043) */
+private fun suggestions() = listOf(
+    "돼지꿈" to R.drawable.mood_pig,
+    "가족 건강" to R.drawable.mood_heart,
+    "우리 딸 생일" to R.drawable.mood_cake,
+    "우리 아들 생일" to R.drawable.mood_gift,
+    "행운 777" to R.drawable.mood_clover,
+    "${RoundCalendar.wishYear()} 대박" to R.drawable.mood_star,
 )
 
 /** 추첨 원리 창(0040). 245,293 은 KeywordSeed 가 「우리 딸 생일」을 실제로 바꾼 값. 추첨 방식을 바꾸면 함께 고친다 */
@@ -102,6 +103,7 @@ fun LuckyScreen(onBack: () -> Unit, viewModel: LuckyViewModel = hiltViewModel())
     val ads = LocalAds.current
     val focus = LocalFocusManager.current
     val scroll = rememberScrollState()
+    val suggested = remember { suggestions() }
     var showHow by rememberSaveable { mutableStateOf(false) }
     // 버튼을 누른 뒤 2초 동안은 다시 눌리지 않는다(draw.md 1절)
     var locked by remember { mutableStateOf(false) }
@@ -148,11 +150,11 @@ fun LuckyScreen(onBack: () -> Unit, viewModel: LuckyViewModel = hiltViewModel())
                             }
                             ChipGroupLabel("추천", Modifier.padding(top = LottoSpace.XS))
                             FlowRow(horizontalArrangement = Arrangement.spacedBy(LottoSpace.XS), verticalArrangement = Arrangement.spacedBy(LottoSpace.XS)) {
-                                Suggestions.forEach { (text, icon) -> KeywordChip(text, { viewModel.onSuggestChip(text) }, icon = icon, selected = ui.input == text) }
+                                suggested.forEach { (text, icon) -> KeywordChip(text, { viewModel.onSuggestChip(text) }, icon = icon, selected = ui.input == text) }
                             }
-                            ChipGroupLabel("최근")
-                            val r = recent.orEmpty()
-                            if (r.isEmpty()) Text("아직 없음", style = LottoType.BodyS, color = LottoColor.Mute, modifier = Modifier.padding(horizontal = 4.dp))
+                            // 추천에 있는 말은 최근에 다시 보여 주지 않는다. 그래서 초록색 칩은 늘 하나다(0043)
+                            val r = recent.orEmpty().filter { k -> suggested.none { it.first == k.title } }
+                            if (r.isNotEmpty()) ChipGroupLabel("최근")
                             FlowRow(horizontalArrangement = Arrangement.spacedBy(LottoSpace.XS), verticalArrangement = Arrangement.spacedBy(LottoSpace.XS)) {
                                 r.forEach { k -> KeywordChip(k.title, { viewModel.onRecentChip(k) }, selected = ui.input == k.title, onRemove = { viewModel.deleteRecent(k) }) }
                             }

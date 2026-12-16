@@ -125,7 +125,6 @@ object AnalyticsEvent {
 
     object Value {
         const val TILE = "tile"
-        const val EMPTY = "empty"
         const val TYPED = "typed"
         const val RECENT = "recent"
         const val SUGGEST = "suggest"
