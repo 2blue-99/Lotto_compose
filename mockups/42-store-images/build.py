@@ -7,10 +7,10 @@ CHROME = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
 FONT = "../../../presentation/src/main/res/font/"
 HERO = ("조금 더,", "특별한 추첨", "행운로또")      # 1번 메인
 FEATURE = ("특별한 추첨", "행운로또")     # 그래픽 이미지
-SHOTS = [  # 번호, 앱 화면, 첫째 줄, 둘째 줄(강조)
-    (2, "lucky.png", "나만의 키워드로", "행운 추첨"),
-    (3, "gosu.png", "통계에 기반한", "고수 추첨"),
-    (4, "map.png", "행운 가득한", "1등 판매점 지도"),
+SHOTS = [  # 번호, 앱 화면, 첫째 줄, 둘째 줄(강조), 추첨 결과 상자(그림, 왼쪽, 위) 또는 None
+    (2, "lucky2.png", "나만의 키워드로", "행운 추첨", ("result-lucky.png", 448, 1508)),
+    (3, "gosu.png", "통계에 기반한", "고수 추첨", None),
+    (4, "map.png", "행운 가득한", "1등 판매점 지도", None),
 ]
 THEMES = {
     "A": dict(bg="#F1FAF4", ink="#171C1A", em="#009540",
@@ -85,10 +85,13 @@ def hero(t):
 .ph{{position:absolute;width:620px;height:1333px;border-radius:74px;padding:16px;background:{t["frame"]};box-shadow:0 36px 70px {t["shadow"]},0 8px 22px rgba(0,0,0,.18)}}.ph img{{display:block;width:588px;height:1274px;border-radius:59px}}
 .l{{left:58px;top:850px;transform:rotate(-5deg)}}.r{{left:482px;top:960px;transform:rotate(6deg)}}''')
 
-def shot(t, img, a, b):
-    return page(1080, 1920, t, f'<h1>{a}<em>{b}</em></h1><div class="p"><img src="../raw/{img}"></div>',
+def shot(t, img, a, b, res=None):
+    """앱 화면 하나. res 가 있으면 실제 추첨 결과 한 게임을 흰 상자에 담아 폰 오른쪽 밖으로 나오게 얹는다"""
+    box = f'<div class="r" style="left:{res[1]}px;top:{res[2]}px"><img src="../raw/{res[0]}"></div>' if res else ""
+    return page(1080, 1920, t, f'<h1>{a}<em>{b}</em></h1><div class="p"><img src="../raw/{img}"></div>{box}',
                 f'''h1{{top:112px;left:0;right:0;text-align:center;font-size:88px}}h1 em{{font-size:112px;margin-top:6px}}
-.p{{position:absolute;left:175px;top:450px;width:730px;height:1560px;border-radius:84px;padding:20px;background:{t["frame"]};box-shadow:0 40px 80px {t["shadow"]},0 10px 26px rgba(0,0,0,.16)}}.p img{{display:block;width:690px;height:1495px;border-radius:64px}}''')
+.p{{position:absolute;left:175px;top:450px;width:730px;height:1560px;border-radius:84px;padding:20px;background:{t["frame"]};box-shadow:0 40px 80px {t["shadow"]},0 10px 26px rgba(0,0,0,.16)}}.p img{{display:block;width:690px;height:1495px;border-radius:64px}}
+.r{{position:absolute;padding:36px;border-radius:30px;background:#FDFDFB;box-shadow:0 26px 54px rgba(15,80,48,.30),0 6px 16px rgba(0,0,0,.14)}}.r img{{display:block;width:536px}}''')
 
 def feature(t):
     """그래픽 이미지 — 왼쪽에 문구, 오른쪽에 앱 아이콘"""
@@ -115,7 +118,7 @@ if __name__ == "__main__":
     jobs = [("icon-512", 512, 512, icon())]
     for k, t in THEMES.items():
         jobs += [(f"{k}-feature", 1024, 500, feature(t)), (f"{k}-1", 1080, 1920, hero(t))]
-        jobs += [(f"{k}-{n}", 1080, 1920, shot(t, i, a, b)) for n, i, a, b in SHOTS if os.path.exists(os.path.join(H, "raw", i))]
+        jobs += [(f"{k}-{n}", 1080, 1920, shot(t, i, a, b, r)) for n, i, a, b, r in SHOTS if os.path.exists(os.path.join(H, "raw", i))]
     with ThreadPoolExecutor(4) as ex: list(ex.map(lambda j: render(*j), jobs))
     print("ok", len(jobs))
 
@@ -132,4 +135,4 @@ if __name__ == "__main__":
     open(os.path.join(H, "..", "42-store-images.html"), "w", encoding="utf-8").write('''<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>42 · 플레이스토어 홍보 이미지</title>
     <style>*{box-sizing:border-box;margin:0}body{font-family:Pretendard,"Malgun Gothic",sans-serif;color:#171C1A;background:#F3F5F4;padding:24px 16px 48px;line-height:1.5}h1{font-size:22px}h2{font-size:19px;margin:28px 0 2px}p{color:#3E4743;font-size:15px}
     .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;max-width:1200px;padding-top:14px}figure img{display:block;width:100%;border-radius:12px;box-shadow:0 4px 16px rgba(16,46,32,.16)}figcaption{font-size:15px;padding-top:8px;text-align:center}</style>
-    <h1>플레이스토어 홍보 이미지</h1><p>2026-12-14에 A안(밝은 바탕)으로 확정했습니다(0041).</p>''' + sec("A", "스크린샷 네 장 (1080 × 1920)", "스토어에 이 순서대로 올립니다.") + one("A-feature", "그래픽 이미지 (1024 × 500)", "max-width:640px") + one("icon-512", "앱 아이콘 (512 × 512)", "max-width:160px;border-radius:22%") + "</html>")
+    <h1>플레이스토어 홍보 이미지</h1><p>2026-12-14에 A안(밝은 바탕)으로 확정하고, 2026-12-16에 2번에 추첨 결과 상자를 넣었습니다(0041).</p>''' + sec("A", "스크린샷 네 장 (1080 × 1920)", "스토어에 이 순서대로 올립니다.") + one("A-feature", "그래픽 이미지 (1024 × 500)", "max-width:640px") + one("icon-512", "앱 아이콘 (512 × 512)", "max-width:160px;border-radius:22%") + "</html>")
